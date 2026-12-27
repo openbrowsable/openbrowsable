@@ -48,6 +48,7 @@ const layouts = [[1920, 1000], [1440, 900], [1440, 720, true], [1280, 640], [102
   check(`${at}: nothing sticks out sideways`, await p.js(`const d = document.documentElement; return d.scrollWidth > innerWidth && d.scrollWidth + ' px wide';`));
   // Below 960 px the scene is stacked, and too tall for one screen.
   if (w > 960) check(`${at}: the whole scene shows before scrolling`, await p.js(`const b = $('scene').getBoundingClientRect().bottom; return b > innerHeight && 'ends at ' + Math.round(b);`));
+  check(`${at}: the headline has room under the menu`, await p.js(`const gap = document.querySelector('h1').getBoundingClientRect().top - document.querySelector('nav').getBoundingClientRect().bottom; return gap < 28 && Math.round(gap) + ' px';`));
   await p.js(`$('pause').click()`);
   for (const [i, name] of ['Claude Code', 'Antigravity', 'opencode'].entries()) {
     await p.js(`all('.under [data-a]')[${i}].click()`);
