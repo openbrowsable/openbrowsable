@@ -1,0 +1,106 @@
+// Opens the website from disk, as a visitor's browser would lay it out, and uses it.
+//   CHROME=... node test/site.mjs
+import { pathToFileURL } from 'node:url';
+import { launch, sleep } from './browser.mjs';
+
+const url = pathToFileURL(new URL('../site/index.html', import.meta.url).pathname).href;
+const chrome = await launch({ size: '1440,900' });
+let passed = 0, failed = 0;
+const check = (what, wrong) => { if (wrong) { failed++; console.log(`FAIL  ${what}\n      ${wrong}`); } else { passed++; console.log(`ok    ${what}`); } };
+
+// One connection per tab that stays open, because the size and theme last only as long as it does.
+async function visit(width, height, dark = false, calm = false, page = url) {
+  const tab = await (await fetch(`http://127.0.0.1:${chrome.port}/json/new?about:blank`, { method: 'PUT' })).json();
+  const ws = new WebSocket(tab.webSocketDebuggerUrl), waiting = new Map(), errors = [];
+  await new Promise(r => { ws.onopen = r; });
+  let id = 0;
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.id) return waiting.get(m.id)?.(m.result ?? m.error);
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+    // The font comes from the network, and the page is fine without it.
+    if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && !/fonts\.g/.test(m.params.entry.url)) errors.push(`${m.params.entry.text} ${m.params.entry.url}`);
+  };
+  const cdp = (method, params = {}) => new Promise(r => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+  const js = async code => {
+    const r = await cdp('Runtime.evaluate', { expression: `(() => { const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)]; ${code} })()`, returnByValue: true, awaitPromise: true, userGesture: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  };
+  await cdp('Runtime.enable'); await cdp('Log.enable'); await cdp('Page.enable');
+  await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 500 });
+  await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: calm ? 'reduce' : 'no-preference' }] });
+  await cdp('Page.navigate', { url: page });
+  await sleep(1200);
+  await js(`return document.fonts.ready.then(() => 1)`);
+  return { js, errors, close: () => ws.close() };
+}
+
+// Text of the page in the scene that is cut off, or lies under the chip.
+const COVERED = `const v = $('view').getBoundingClientRect(), c = document.querySelector('.chip').getBoundingClientRect();
+  return all('.scene .page.on *').filter(e => !e.children.length && e.textContent.trim()).filter(e => {
+    const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect();
+    return r.bottom > v.bottom || r.top < v.top || (r.bottom > c.top && r.top < c.bottom && r.right > c.left && r.left < c.right);
+  }).map(e => e.textContent).join(', ');`;
+
+const layouts = [[1920, 1000], [1440, 900], [1440, 720, true], [1280, 640], [1024, 700], [720, 900], [390, 844], [360, 740, true]].map(async ([w, h, dark]) => {
+  const at = `${w}x${h}${dark ? ' dark' : ''}`, p = await visit(w, h, dark);
+  check(`${at}: nothing sticks out sideways`, await p.js(`const d = document.documentElement; return d.scrollWidth > innerWidth && d.scrollWidth + ' px wide';`));
+  // Below 960 px the scene is stacked, and too tall for one screen.
+  if (w > 960) check(`${at}: the whole scene shows before scrolling`, await p.js(`const b = $('scene').getBoundingClientRect().bottom; return b > innerHeight && 'ends at ' + Math.round(b);`));
+  await p.js(`$('pause').click()`);
+  for (const [i, name] of ['Claude Code', 'Antigravity', 'opencode'].entries()) {
+    await p.js(`all('.under [data-a]')[${i}].click()`);
+    await sleep(700);
+    check(`${at}: ${name}'s page is readable to the end`, await p.js(COVERED));
+    check(`${at}: the chip says ${name}`, await p.js(`const t = document.querySelector('.chip').innerText; return !t.includes('${name} is working on this') && t;`));
+  }
+  check(`${at}: no errors`, p.errors.join('\n      '));
+  p.close();
+});
+
+const use = (async () => {
+  const p = await visit(1440, 900);
+  const press = async (id, wants, where = id) => {
+    await p.js(`$('${id}').click()`);
+    const got = await p.js(`return $('${where}').textContent`);
+    check(`pressing ${id}`, !got.includes(wants) && `expected "${wants}", got "${got}"`);
+  };
+  await press('pause', 'Play');
+  await press('pause', 'Pause');
+  await press('swap', 'Staging site', 'csees');
+  await press('swap', 'Sees one tab', 'csees');
+  await press('no', 'The user said no', 'said');
+  await press('again', 'Waiting', 'said');
+  await press('yes', 'Order placed', 'order');
+  for (const [i, wants] of ['claude mcp add', '"mcpServers"', '"servers"', '"mcpServers"', '"mcp"'].entries()) {
+    await p.js(`all('#which button')[${i}].click()`);
+    const got = await p.js(`return $('c2').textContent`);
+    check(`setup for agent ${i + 1}`, !(got.includes(wants) && /npx[^]*openbrowsable@latest/.test(got)) && got);
+    const link = await p.js(`return $('one').offsetWidth ? $('one').getAttribute('href') ?? 'an empty button' : ''`);
+    // Read the links the way the editors do.
+    const config = i === 1 ? JSON.parse(atob(new URL(link).searchParams.get('config'))) : i === 2 ? JSON.parse(decodeURIComponent(link.split('?')[1])) : null;
+    check(`button for agent ${i + 1}`, config ? JSON.stringify([config.command, config.args]) !== '["npx",["-y","openbrowsable@latest","mcp"]]' && link : link);
+  }
+  for (const i of [0]) {
+    await p.js(`all('[data-copy]')[${i}].click()`);
+    await sleep(150);
+    // Where the clipboard is out of reach, the text is selected instead.
+    check(`copy button ${i + 1}`, await p.js(`const b = all('[data-copy]')[${i}], text = $(b.dataset.copy).textContent; return b.textContent === 'Copied' || (b.textContent === 'Selected' && getSelection().toString().trim() === text.trim()) ? '' : b.textContent;`));
+  }
+  check('using it: no errors', p.errors.join('\n      '));
+  p.close();
+  const calm = await visit(1440, 900, false, true);
+  check('with reduced motion, the scene stands still', await calm.js(`return $('pause').textContent !== 'Play' && 'it plays';`));
+  calm.close();
+})();
+
+const privacy = Promise.all([390, 1440].map(async width => {
+  const p = await visit(width, 900, width === 390, false, new URL('privacy.html', url).href);
+  check(`privacy policy at ${width}: fits, and has no errors`, p.errors.join() || await p.js(`return document.documentElement.scrollWidth > innerWidth && 'wider than the window';`));
+  p.close();
+}));
+
+try { await Promise.all([...layouts, use, privacy]); } finally { await chrome.close(); }
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>OpenBrowsable</title>
+<link rel="stylesheet" href="panel.css">
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" fill="#aeb4ff"/><path d="M0 0H128V40H84Q72 40 72 28V26Q72 16 62 16H26Q16 16 16 26V28Q16 40 4 40H0Z" fill="#17171a"/><g class="eyes" fill="#17171a"><rect x="46" y="62" width="16" height="38" rx="8"/><rect x="78" y="62" width="16" height="38" rx="8"/></g></svg>
+    <h1>OpenBrowsable</h1>
+    <button id="pauseAll" hidden>Pause all</button>
+  </div>
+  <div id="link" class="card" hidden></div>
+  <section id="asks" aria-label="Questions" aria-live="polite"></section>
+</header>
+<main hidden>
+  <section>
+    <h2>Agents</h2>
+    <div id="agents"></div>
+  </section>
+  <section>
+    <h2>Ask me first</h2>
+    <label class="item"><span>When an agent uses a new site</span><input type="checkbox" role="switch" id="ask"></label>
+    <label class="item"><span>Every time it buys, sends, uploads or deletes</span><input type="checkbox" role="switch" id="confirm"></label>
+    <div class="item"><span>When it runs code or types a password</span><small>Once per site</small></div>
+  </section>
+  <section>
+    <h2>Site rules</h2>
+    <div id="sites"></div>
+    <form id="add" class="row">
+      <input name="host" placeholder="site.com" aria-label="Site" required>
+      <select name="rule" aria-label="Rule"><option value="block">Block</option><option value="read">Read only</option><option value="act">Read and act</option></select>
+      <button>Add</button>
+    </form>
+    <small>Block and Read only also cover everything under the site, such as login.site.com.</small>
+  </section>
+  <section>
+    <h2>This browser profile</h2>
+    <form id="profile" class="row">
+      <input name="name" maxlength="40" placeholder="Name it, such as Work or Personal" aria-label="Name of this browser profile">
+      <button>Save</button>
+    </form>
+    <small>Agents see this name when more than one profile is open.</small>
+  </section>
+  <details>
+    <summary>Recent activity</summary>
+    <ol id="recent"></ol>
+  </details>
+</main>
+<script type="module" src="panel.js"></script>
+</html>

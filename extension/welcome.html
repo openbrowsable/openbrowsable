@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Welcome to OpenBrowsable</title>
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="welcome.css">
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" fill="#aeb4ff"/><path d="M0 0H128V40H84Q72 40 72 28V26Q72 16 62 16H26Q16 16 16 26V28Q16 40 4 40H0Z" fill="#17171a"/><g class="eyes" fill="#17171a"><rect x="46" y="62" width="16" height="38" rx="8"/><rect x="78" y="62" width="16" height="38" rx="8"/></g></svg>
+    <span>OpenBrowsable</span>
+  </div>
+</header>
+<main>
+  <section id="terms" hidden>
+    <h1>Let agents use this browser?</h1>
+    <p class="lead">Coding agents on your computer, such as Claude Code or Cursor, can then open and use web pages in this Chrome profile.</p>
+    <dl>
+      <div><dt>What they see</dt><dd>The pages in their own tabs, as you would see them: text, pictures, addresses, and the console and network requests behind them. That includes sites you are logged in to. They see none of your other tabs, unless you share one.</dd></div>
+      <div><dt>What they do</dt><dd>They open sites, click and type. You are asked before they run code, type a password, or press something that buys, sends, uploads or deletes. That goes by the words on buttons, so it can miss one.</dd></div>
+      <div><dt>Where it goes</dt><dd>To the agent on your computer that asked. Most agents pass what they read on to the company behind their AI model. OpenBrowsable has no server, and its makers receive nothing. A log of what agents did stays on your computer.</dd></div>
+    </dl>
+    <div class="row"><button class="main" id="agree">Turn it on</button><small>Agents can do nothing here until you do.</small></div>
+  </section>
+  <section id="next" hidden>
+    <h1 id="title"></h1>
+    <p class="lead" id="lead"></p>
+    <div id="how">
+      <h2>Claude Code</h2>
+      <p>Run this in a terminal, then start Claude Code.</p>
+      <pre>claude mcp add --scope user openbrowsable -- npx -y openbrowsable@latest mcp</pre>
+      <h2>Other agents</h2>
+      <p>Add an MCP server called openbrowsable with this command. You need Node 20 or newer.</p>
+      <pre>npx -y openbrowsable@latest mcp</pre>
+    </div>
+    <div id="try">
+      <h2>Try it</h2>
+      <p>Ask your agent something like this.</p>
+      <pre>Open example.com in my browser and tell me what it says.</pre>
+    </div>
+    <p class="note">You can pause agents, block sites, or be asked about every new site in the panel behind the OpenBrowsable icon in the toolbar.</p>
+  </section>
+</main>
+<script type="module" src="welcome.js"></script>
+</html>

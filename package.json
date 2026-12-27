@@ -1,0 +1,35 @@
+{
+  "name": "openbrowsable",
+  "version": "0.1.0",
+  "description": "Let any MCP agent use your real Chrome, safely. Many agents at once, each in its own tabs. It asks you before it buys, sends, uploads or deletes.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "openbrowsable": "host/cli.mjs"
+  },
+  "files": [
+    "host",
+    "extension/manifest.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/unit.test.mjs",
+    "test:e2e": "node test/e2e.mjs",
+    "test:site": "node test/site.mjs",
+    "site": "node scripts/site.mjs",
+    "zip": "node scripts/zip.mjs",
+    "store:images": "node scripts/store-images.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "jmespath": "^0.16.0"
+  }
+}
