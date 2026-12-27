@@ -220,7 +220,7 @@ test('every advertised tool exists in the extension and the reverse', async () =
 test('every link to the store leads to the extension the helper lets in', () => {
   const file = path => new URL(`../${path}`, import.meta.url).pathname;
   const id = execFileSync(process.execPath, [file('host/cli.mjs'), 'id']).toString().trim();
-  for (const path of ['README.md', 'site/index.html', 'site/privacy.html']) {
+  for (const path of ['README.md', 'site/index.html']) {
     const links = [...readFileSync(file(path), 'utf8').matchAll(/chromewebstore\.google\.com\/detail\/([\w-]+)/g)].map(m => m[1]);
     assert.ok(links.length, path);
     for (const link of links) assert.equal(link, id, path);

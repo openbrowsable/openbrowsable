@@ -4,7 +4,9 @@ Let any MCP agent use the Chrome you already have open, with your logins, on you
 
 Coding agents can write a change without ever seeing whether it works. With OpenBrowsable they can open the page, click through it and check, while you watch.
 
-Works with Claude Code, Cursor, Codex, or anything else that speaks MCP over stdio.
+Tested with Claude Code, Antigravity and opencode. Cursor, Codex and anything else that speaks MCP over stdio should work too.
+
+> **Not out yet.** The steps under Install work once the extension is in the Chrome Web Store. Until then, see [Working on it](#working-on-it).
 
 ## What you get
 
@@ -19,7 +21,7 @@ Works with Claude Code, Cursor, Codex, or anything else that speaks MCP over std
 - **Handing over to you.** `ask_human` gives you the tab while you log in or solve a captcha. The agent cannot use that tab until you say you are done.
 - **A log of what agents do**, in `~/.openbrowsable/audit`. The text they type and the code they run are left out, only their length is kept.
 
-Everything runs on your machine. There is no server, no account and no open network port. The [privacy policy](site/privacy.html) says what is read and where it goes.
+Everything runs on your machine. There is no server, no account and no open network port. The [privacy policy](https://openbrowsable.github.io/privacy.html) says what is read and where it goes.
 
 ## Install
 
@@ -207,7 +209,7 @@ The end-to-end tests start their own Chrome with a temporary profile and never t
 
 ## Website
 
-The website is in `site/`: plain HTML, CSS and JavaScript, with nothing to build. `npm run site` shows it at `http://localhost:4321`. Reload the page to see a change. To put it online, upload the folder as it is.
+The website is in `site/`: plain HTML, CSS and JavaScript, with nothing to build. `npm run site` shows it at `http://localhost:4321`. Reload the page to see a change. `npm run site:publish` puts what is committed there online at https://openbrowsable.github.io, by pushing the folder to the repository `openbrowsable/openbrowsable.github.io`.
 
 | File | What it holds |
 |---|---|

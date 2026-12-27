@@ -6,10 +6,11 @@ Everything to fill in on the developer dashboard, in its order. Pictures are in 
 
 1. Run `npm run zip` and upload `dist/openbrowsable-<version>.zip` as a draft.
 2. Package tab, "View public key". Put that key in `extension/manifest.json` as `key`, on one line. The id changes with it.
-3. Put the new id into the store links in `README.md`, `site/index.html`, `site/privacy.html` and this file. `node host/cli.mjs id` prints it, and `npm test` fails until all of them match.
-4. Put the website online, so the privacy policy has an address.
+3. Put the new id into the store links in `README.md` and `site/index.html`. `node host/cli.mjs id` prints it, and `npm test` fails until both match.
+4. Commit, and run `npm run site:publish`, so the website has the new links.
 5. Publish the npm package. A reviewer needs it to try the extension, and its helper only lets in the id from step 2.
 6. Run `npm run zip` again, upload it, fill in the rest below, and send it for review.
+7. Once it is out, take the "Not out yet" lines from `README.md` and `site/index.html`.
 
 Google says a review takes a few days for most extensions, and up to a few weeks. New developers and powerful permissions take longer, and this has both.
 
@@ -62,9 +63,9 @@ Free and open source, under the Apache 2.0 licence. An independent project, not 
 
 **Marquee promo tile** (1400 x 560): `marquee.png`
 
-**Homepage URL:** the address of the website
+**Homepage URL:** https://openbrowsable.github.io
 
-**Support URL:** the issues page of the public repository. Without one, the support tab in the store does the job.
+**Support URL:** https://github.com/openbrowsable/openbrowsable/issues
 
 **Mature content:** no
 
@@ -139,7 +140,7 @@ All of the extension's own code is in the package. One feature for developers ru
 
 **Certifications:** all three are true. Data is not sold or passed on outside the approved uses, not used for anything but the single purpose, and not used to judge creditworthiness.
 
-**Privacy policy URL:** the address of the website, followed by `/privacy.html`
+**Privacy policy URL:** https://openbrowsable.github.io/privacy.html
 
 ## Test instructions tab
 
