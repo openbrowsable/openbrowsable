@@ -29,6 +29,7 @@ export function serve(pages) {
   const server = createServer((req, res) => {
     const page = pages[new URL(req.url, 'http://x').pathname];
     if (!page) { res.writeHead(404); res.end('missing'); return; }
+    if (page.to) { res.writeHead(302, { location: page.to }); res.end(); return; }
     res.writeHead(200, { 'content-type': page.type ?? 'text/html; charset=utf-8' });
     res.end(typeof page === 'function' ? page(req) : page.body ?? page);
   });

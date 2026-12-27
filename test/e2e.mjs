@@ -23,7 +23,7 @@ if (!filter && !part) {
   })));
   process.exit(codes.some(Boolean) ? 1 : 0);
 }
-const PARTS = { setup: 'setup', profiles: 'profiles', quiet: 'quiet', permission: 'user', consent: 'agents', handoff: 'user', forms: 'pages', dialogs: 'pages', frames: 'pages', page: 'pages', 'many agents': 'agents', mouse: 'agents', border: 'agents' };
+const PARTS = { setup: 'setup', profiles: 'profiles', quiet: 'quiet', permission: 'user', consent: 'agents', handoff: 'user', forms: 'pages', dialogs: 'pages', frames: 'pages', page: 'pages', 'many agents': 'agents', 'closed pages': 'agents', mouse: 'agents', border: 'agents' };
 const hits = [];
 const table = {};
 const site = await serve(new Proxy(table, { get: (t, path) => { hits.push(path); return t[path]; } }));
@@ -557,6 +557,35 @@ try {
     return n > 20 ? { x: x / k, y: y / k } : null;
   })()`);
   const near = (p, x, y) => assert.ok(p && Math.abs(p.x - x) <= 4 && Math.abs(p.y - y) <= 4, `pointer is at ${JSON.stringify(p)}, not ${x},${y}`);
+  await group('closed pages', {
+    async 'an agent is told that Chrome keeps its store to itself, however it gets there'() {
+      const m = await b.agent('stockist'), told = /Chrome lets no extension.*Ask the user.*another tab/;
+      for (const url of ['https://chrome.google.com/webstore/devconsole', 'https://chromewebstore.google.com/']) fails(await m.call('tabs', { action: 'open', url }), told);
+      // Nothing was opened, so there is no empty tab either.
+      has(await m.call('tabs', { action: 'list' }), 'You have no tabs yet');
+
+      const first = idOf(await m.call('tabs', { action: 'open', url: `${A}/mark` }));
+      fails(await m.call('tabs', { action: 'open', url: 'https://chromewebstore.google.com/' }), told);
+      // The tab from before is still the one that is used.
+      has(await m.call('snapshot'), 'marked');
+      fails(await m.call('navigate', { url: 'https://chromewebstore.google.com/' }), told);
+      has(await m.call('snapshot'), 'marked');
+
+      fails(await m.call('navigate', { url: `${A}/hop` }), told);
+      fails(await m.call('snapshot'), told);
+      const second = idOf(await m.call('tabs', { action: 'open', url: `${A}/shelf` }));
+      fails(await m.call('batch', { steps: [{ tool: 'click', args: { target: 'Get the extension' } }, { tool: 'snapshot' }] }), told);
+
+      // The user can still be asked to do something there, and other tabs work.
+      const p = m.call('ask_human', { tabId: second, message: 'Please press Add to Chrome' });
+      await user.press('Done');
+      has(await p, 'The user is done', 'cannot see the result');
+      has(await m.call('tabs', { action: 'open', url: `${A}/mark` }), 'marked');
+      assert.ok(first !== second);
+      await m.close();
+    },
+  });
+
   await group('mouse', {
     async 'shows the user where it clicks, in the tab in front only, and shows the agent and the page nothing'() {
       const m = await b.agent('mouse');

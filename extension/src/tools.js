@@ -225,9 +225,22 @@ const TOOLS = {
     const { session } = ctx;
     if (args.action === 'open') {
       if (args.url) await need(ctx, address(args.url), 'read');
-      const tab = await sessions.openTab(session);
+      const before = session.lastTab, tab = await sessions.openTab(session);
       if (!args.url) return text(`Opened tab ${tab.id}.`);
-      const page = await TOOLS.navigate(ctx, { url: args.url, tabId: tab.id });
+      let page;
+      try {
+        page = await TOOLS.navigate(ctx, { url: args.url, tabId: tab.id });
+      } catch (e) {
+        // If the page was refused, no empty tab stays behind.
+        const now = await chrome.tabs.get(tab.id).catch(() => null);
+        if (now && (now.pendingUrl || now.url) === 'about:blank') {
+          await cdp.detach(tab.id);
+          await chrome.tabs.remove(tab.id);
+          session.lastTab = before;
+          await sessions.save();
+        }
+        throw e;
+      }
       page.content[0].text = `Opened tab ${tab.id}.\n${page.content[0].text}`;
       return page;
     }
@@ -621,7 +634,12 @@ const TOOLS = {
     if (!answer) return text('The user is not done yet. Call ask_human again with the same message to keep waiting.');
     if (!answer.done) throw new ToolError('The user closed the request without finishing it. Ask them how to go on.');
     const lead = `The user is done.${answer.note ? ` They wrote: ${JSON.stringify(answer.note)}` : ''}`;
-    const s = await cdp.attach(tab.id);
+    let s;
+    try { s = await cdp.attach(tab.id); } catch (e) {
+      // They may have been asked because the agent cannot use the page. They are done all the same.
+      if (e instanceof cdp.ShutError) return text(`${lead}\nThe tab is on a page that Chrome lets no extension read, such as its store, so you cannot see the result. Go on in another tab.`);
+      throw e;
+    }
     using(ctx, s);
     return report(ctx, s, lead, { whole: true });
   },

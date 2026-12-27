@@ -18,8 +18,38 @@ const fresh = tabId => ({
 });
 export const stateOf = tabId => tabs.get(tabId);
 
-export function send(s, method, params = {}, sessionId) {
-  return chrome.debugger.sendCommand(sessionId ? { tabId: s.tabId, sessionId } : { tabId: s.tabId }, method, params);
+// Chrome lets no extension work on some pages: its store, and whatever the people who manage a
+// browser have closed.
+export class ShutError extends ToolError {
+  constructor() {
+    super('Chrome lets no extension read or use this page. That goes for the Chrome Web Store with its developer dashboard, and for sites closed by whoever manages this browser. Do not look for a way around it. Ask the user to do this part themselves, and go on in another tab with tabs {action:"open", url}.');
+  }
+}
+const STORE = /^https:\/\/(chromewebstore\.google\.com|chrome\.google\.com\/webstore|microsoftedge\.microsoft\.com\/addons)(?![\w.-])/;
+
+// Chrome's errors, in words an agent can act on.
+async function explain(e, tabId) {
+  let said = e.message;
+  try { said = JSON.parse(said).message ?? said; } catch { /* it was plain text */ }
+  if (/cannot be scripted|^Not allowed$/i.test(said)) return new ShutError();
+  // This is all Chrome says when a tab moves to such a page. Attaching again would tell for
+  // sure, but it says the same after the user has pressed Cancel, so the address has to do.
+  if (/detached|not attached/i.test(said)) {
+    // After a redirect, the tab has its new address only when the page arrives.
+    for (const begin = Date.now(); ;) {
+      const tab = await chrome.tabs.get(tabId).catch(() => null);
+      if (STORE.test(tab?.pendingUrl) || STORE.test(tab?.url)) return new ShutError();
+      if (!tab || Date.now() - begin > (tab.pendingUrl ? 10_000 : 300)) break;
+      await sleep(100);
+    }
+  }
+  return said === e.message ? e : new Error(said);
+}
+
+export async function send(s, method, params = {}, sessionId) {
+  try {
+    return await chrome.debugger.sendCommand(sessionId ? { tabId: s.tabId, sessionId } : { tabId: s.tabId }, method, params);
+  } catch (e) { throw await explain(e, s.tabId); }
 }
 
 export async function attach(tabId) {
@@ -32,7 +62,9 @@ export async function attach(tabId) {
   s.attaching ??= (async () => {
     try {
       await chrome.debugger.attach({ tabId }, '1.3');
-    } catch (e) {
+    } catch (error) {
+      const e = await explain(error, tabId);
+      if (e instanceof ToolError) throw e;
       throw new ToolError(/already attached/i.test(e.message)
         ? 'Another extension is already controlling this tab.' : `Cannot control this tab: ${e.message}`);
     }

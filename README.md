@@ -83,6 +83,7 @@ Things to know:
 - Permission follows the address in the tab. An approved page may embed frames from other sites, and the agent can see and use those too.
 - `script` is powerful. Code running in a page can send what it reads to other sites. Code that plainly presses buttons or submits forms is refused while you are asked about buying and sending, but code can be written to get around that.
 - Any program running as you can connect as an agent and use your logged-in sites, with the same limits as an agent. Every call is in the log, and the panel shows who is connected.
+- Chrome lets no extension use the Chrome Web Store, its developer dashboard included. Agents are told so, and to leave that part to you.
 - Chrome shows a "started debugging this browser" bar while an agent is working. Pressing Cancel on it pauses that agent.
 
 ## Several browser profiles

@@ -66,4 +66,7 @@ export const pages = port => ({
   '/away': doc('Away', `<a href="http://127.0.0.1:${port}/secret">Leave</a>`),
   '/secret': doc('Secret', `<p>Private words</p><script>console.log('private log'); fetch('/data?private')</script>`),
   '/mark': doc('Mark', '<p>marked</p>'),
+  // Two ways to end up on a page that Chrome keeps for itself.
+  '/shelf': doc('Shelf', '<a href="https://chromewebstore.google.com/">Get the extension</a>'),
+  '/hop': { to: 'https://chromewebstore.google.com/' },
 });
