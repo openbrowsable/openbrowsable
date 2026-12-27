@@ -89,10 +89,16 @@ const use = (async () => {
     // Where the clipboard is out of reach, the text is selected instead.
     check(`copy button ${i + 1}`, await p.js(`const b = all('[data-copy]')[${i}], text = $(b.dataset.copy).textContent; return b.textContent === 'Copied' || (b.textContent === 'Selected' && getSelection().toString().trim() === text.trim()) ? '' : b.textContent;`));
   }
+  const look = (x, y) => p.js(`dispatchEvent(new PointerEvent('pointermove', { clientX: ${x}, clientY: ${y} })); return $('look').style.transform`);
+  await p.js(`$('look').ownerSVGElement.scrollIntoView({ behavior: 'instant' })`);
+  const left = await look(0, 400), right = await look(1440, 400);
+  check('the face at the end looks at the mouse', !(/translate\(-\d/.test(left) && /translate\(\d/.test(right)) && `${left} and ${right}`);
+  check('no id is used twice', await p.js(`const ids = all('[id]').map(e => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i).join(', ')`));
   check('using it: no errors', p.errors.join('\n      '));
   p.close();
   const calm = await visit(1440, 900, false, true);
   check('with reduced motion, the scene stands still', await calm.js(`return $('pause').textContent !== 'Play' && 'it plays';`));
+  check('with reduced motion, so does the face', await calm.js(`dispatchEvent(new PointerEvent('pointermove', { clientX: 0, clientY: 400 })); return $('look').style.transform;`));
   calm.close();
 })();
 
