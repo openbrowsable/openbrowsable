@@ -86,7 +86,7 @@ input[type=checkbox]:checked::before { transform: translateX(16px); }
 pre { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--tint); font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; user-select: all; }
 
 /* below it: what is going on, and what is allowed */
-main { display: grid; gap: 24px; padding: 18px 16px 20px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 18px 16px 20px; }
 .item { display: flex; align-items: center; gap: 6px; min-height: 48px; border-bottom: 1px solid var(--line); }
 label.item { cursor: pointer; }
 .item > span:not(.agent) { flex: 1; min-width: 0; overflow-wrap: anywhere; }

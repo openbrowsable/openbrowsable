@@ -57,7 +57,7 @@ Free and open source, under the Apache 2.0 licence. An independent project, not 
 
 **Store icon:** `extension/icons/128.png`
 
-**Screenshots** (1280 x 800): `1-check.png`, `2-tabs.png`, `3-ask.png`, `4-rules.png`, `5-login.png`
+**Screenshots** (1280 x 800): `1-check.png`, `2-ask.png`, `3-tabs.png`, `4-login.png`, `5-rules.png`
 
 **Small promo tile** (440 x 280): `tile.png`
 

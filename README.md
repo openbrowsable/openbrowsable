@@ -27,7 +27,7 @@ Everything runs on your machine. There is no server, no account and no open netw
 
 Needs Node 20 or newer and Chrome 125 or newer (or another Chromium browser).
 
-1. [Add the extension to Chrome](https://chromewebstore.google.com/detail/jijilaebpeaognjcipafgdgndaofjdpp). On the page that opens, read what agents can see and do, and press "Turn it on". Until then agents get nothing.
+1. [Add the extension to Chrome](https://chromewebstore.google.com/detail/afbpklgllckdeklhmldjpckmjjihmeoa). On the page that opens, read what agents can see and do, and press "Turn it on". Until then agents get nothing.
 2. Add it to your agent. For Claude Code:
 
    ```bash
