@@ -82,7 +82,7 @@ Lets AI agents that run on the user's own computer open and use web pages in thi
 `debugger`
 
 ```
-This is how an agent sees and uses a page: reading its outline, taking a screenshot, clicking and typing. It is only attached to tabs in an agent's own tab group, after the user has turned the extension on, and let go when the agent leaves or the user takes the tab back. It replaces content scripts and access to all sites, neither of which the extension asks for.
+This is how an agent sees and uses a page: reading its outline, taking a screenshot, clicking and typing. It is only attached to tabs in an agent's own tab group, after the user has turned the extension on, and let go when the agent leaves or the user takes the tab back. It replaces content scripts and access to all sites, neither of which the extension asks for. It is also how a developer's agent runs JavaScript in a page it is testing, for example to read a value (Runtime.evaluate). That code comes from the user's agent, runs in the web page and never in the extension, and the user is asked first, for each site. All of the extension's own code is in the package.
 ```
 
 `nativeMessaging`
@@ -121,7 +121,7 @@ To keep the user's settings, their rules for sites, and the name they gave this 
 To look for the local helper program every 30 seconds while it is not connected.
 ```
 
-**Are you using remote code?** Yes
+**Are you using remote code?** Yes. The dashboard does not always show this question. The text for `debugger` above says the same, so nothing is missing without it.
 
 ```
 All of the extension's own code is in the package. One feature for developers runs JavaScript that the user's agent supplies, for example to read a value while testing a page. It runs in the web page, never in the extension, through chrome.debugger (Runtime.evaluate), the API that the Manifest V3 policy names for this. The user is asked first, for each site.
