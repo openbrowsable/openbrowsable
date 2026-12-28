@@ -6,8 +6,6 @@ Coding agents can write a change without ever seeing whether it works. With Open
 
 Tested with Claude Code, Antigravity and opencode. Cursor, Codex and anything else that speaks MCP over stdio should work too.
 
-> **Not out yet.** The steps under Install work once the extension is in the Chrome Web Store. Until then, see [Working on it](#working-on-it).
-
 ## What you get
 
 - **Many agents, one browser.** Each agent gets its own tab group and sees nothing else. Drag a tab into a group to share it. Drag it out to take it back.
