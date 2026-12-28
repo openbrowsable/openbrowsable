@@ -10,7 +10,8 @@ Everything to fill in on the developer dashboard, in its order. Pictures are in 
 4. Commit, and run `npm run site:publish`, so the website has the new links.
 5. Publish the npm package. A reviewer needs it to try the extension, and its helper only lets in the id from step 2.
 6. Run `npm run zip` again, upload it, fill in the rest below, and send it for review.
-7. Once it is out, take the "Not out yet" lines from `README.md` and `site/index.html`.
+
+For a new version: raise it in `package.json`, `package-lock.json` and `extension/manifest.json`, run all tests, commit, `npm publish`, `npm run zip`, and upload the zip on the Package tab. Then paste what changed here since the last version, and send it for review.
 
 Google says a review takes a few days for most extensions, and up to a few weeks. New developers and powerful permissions take longer, and this has both.
 
@@ -38,11 +39,11 @@ WHAT YOU GET
 - A log on your computer shows what every agent did.
 
 WHAT YOU NEED
-This extension does nothing by itself. You need an agent that can start a local MCP server, and Node 20 or newer. The page that opens after installing shows the one command to run. It sets up a small helper program on your computer, through which agents reach this extension.
-Tested with Claude Code, Antigravity and opencode on macOS. Windows and Linux are untested.
+This extension does nothing by itself. You need an agent that can start a local MCP server, and Node 20 or newer. After installing, press "Turn it on" on the page that opens. The next page has a prompt to copy into your agent, which then sets itself up. That also puts a small helper program on your computer, through which agents reach this extension.
+Tested with Claude Code, Antigravity and opencode on macOS, and tried with Claude Code on Windows 11. Linux is untested.
 
 YOUR DATA
-Agents can read the pages in their own tabs, including sites you are logged in to: text, pictures, addresses, console messages and network requests. This goes to the agent on your computer that asked, and most agents pass it on to the company behind their AI model. OpenBrowsable has no server, and its makers receive nothing. Nothing is read until you turn it on.
+Agents can read the pages in their own tabs, including sites you are logged in to: text, pictures, addresses, console messages and network requests. This goes to the agent on your computer that asked, and most agents pass it on to the company behind their AI model. OpenBrowsable has no server, and its makers receive nothing. Nothing is read until you press "Turn it on".
 
 GOOD TO KNOW
 - Chrome shows a "started debugging this browser" bar while an agent works. Pressing Cancel there pauses the agent.

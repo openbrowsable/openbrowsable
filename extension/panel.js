@@ -102,7 +102,10 @@ const fill = (id, rows, empty) => $(id).replaceChildren(...(rows.length ? rows :
 async function draw() {
   const s = await tell('state');
   $('link').hidden = s.agreed && s.link.connected;
-  if (!s.agreed) {
+  if (s.link.refused) {
+    $('link').replaceChildren(el('p', {}, 'This copy of OpenBrowsable cannot connect to your agents. It was not added from the Chrome Web Store.'),
+      el('div', { className: 'row' }, el('button', { textContent: 'What to do', className: 'main', onclick: () => tell('welcome') })));
+  } else if (!s.agreed) {
     $('link').replaceChildren(el('p', {}, 'OpenBrowsable is off. First read what agents can see and do here.'),
       el('div', { className: 'row' }, el('button', { textContent: 'Read and turn on', className: 'main', onclick: () => tell('welcome') })));
   } else if (!s.link.connected) {

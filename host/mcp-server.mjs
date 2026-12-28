@@ -8,7 +8,7 @@ import { CLIENT_INFO_META_KEY, McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 import { HOME, LineDecoder, PROTOCOL, encodeLine, listBrowsers } from './protocol.mjs';
-import { STORE, VERSION, about, register } from './register.mjs';
+import { EXTENSION, STORE, VERSION, about, register } from './register.mjs';
 import { INSTRUCTIONS, TOOLS } from './tools.mjs';
 
 const CALL_TIMEOUT = 120_000;
@@ -20,6 +20,7 @@ let setupProblem = null;
 const noBrowser = () => `No browser is connected. Ask the user to:
 1. Open Chrome.
 2. Add the OpenBrowsable extension if it is not there yet: ${STORE}
+If it is there, its ID on chrome://extensions must be ${EXTENSION}. A copy with another ID cannot connect. They have to remove it and add the one from the store.
 Then call this again. The extension connects by itself.${setupProblem ? `
 Setting up the browser's side failed: ${setupProblem}. Ask the user to run "npx -y openbrowsable@latest install" in a terminal.` : `
 If it still does not, "npx openbrowsable doctor" in a terminal shows what is missing.`}`;

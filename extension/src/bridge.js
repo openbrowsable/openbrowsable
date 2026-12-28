@@ -7,7 +7,8 @@ const HOST = 'com.openbrowsable.host';
 export const PROTOCOL = 1;
 let port = null;
 const parts = new Map();
-export const status = { connected: false, error: null };
+// refused: the helper is there, but only lets in the id of the store's copy.
+export const status = { connected: false, error: null, refused: false };
 
 export function connect(onMessage, onClose) {
   if (port) return;
@@ -25,12 +26,14 @@ export function connect(onMessage, onClose) {
     if (m.type === 'host') {
       status.connected = true;
       status.error = null;
+      status.refused = false;
       introduce();
     }
     onMessage(m);
   });
   mine.onDisconnect.addListener(() => {
     status.error = chrome.runtime.lastError?.message ?? 'The host stopped.';
+    status.refused = /forbidden/i.test(status.error);
     status.connected = false;
     port = null;
     parts.clear();

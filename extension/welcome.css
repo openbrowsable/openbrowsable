@@ -19,6 +19,7 @@ button.main { min-height: 48px; padding: 0 24px; font-size: 17px; }
 pre { margin-top: 8px; padding: 14px 16px; font-size: 14px; }
 #prompt { margin-top: 28px; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 .copy { margin-top: 14px; }
+#store { margin-top: 28px; }
 summary { width: fit-content; margin-top: 18px; padding-block: 8px; font-weight: 600; cursor: pointer; }
 details h2 { margin-top: 14px; }
 .note { margin-top: 32px; color: var(--soft); }

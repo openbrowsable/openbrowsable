@@ -167,13 +167,16 @@ function setPaused(s, paused) {
 
 // ---- panel ----
 
-function refresh() {
-  const n = asks.pending().length;
-  chrome.action.setBadgeText({ text: n ? String(n) : '' });
-  if (n) chrome.action.setBadgeBackgroundColor({ color: '#c5221f' });
+// The icon shows how many questions wait, or "!" while no agent can get in: it is not turned
+// on yet, or this copy cannot connect.
+async function refresh() {
   chrome.runtime.sendMessage({ type: 'changed' }).catch(() => {});
+  const shut = !(await policy.agreed()) || bridge.status.refused, n = asks.pending().length;
+  chrome.action.setBadgeText({ text: n ? String(n) : shut ? '!' : '' });
+  chrome.action.setBadgeBackgroundColor({ color: '#c5221f' });
 }
 asks.listen(refresh);
+refresh();
 
 const PANEL = {
   async state() {
@@ -215,7 +218,7 @@ const PANEL = {
   },
   async reconnect() { linkSoon(); },
   async welcome() { await showWelcome(true); },
-  async agree() { await policy.agree(); },
+  async agree() { await policy.agree(); refresh(); },
 };
 
 chrome.runtime.onMessage.addListener((m, sender, done) => {

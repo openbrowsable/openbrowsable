@@ -70,6 +70,8 @@ try {
       await asks(page);
       for (const [tool, args] of [['tabs', { action: 'open', url: `${A}/mark` }], ['tabs', { action: 'list' }], ['batch', { steps: [{ tool: 'tabs', args: { action: 'open', url: `${A}/mark` } }] }]]) fails(await m.call(tool, args), /not turned OpenBrowsable on/);
       assert.ok(!hits.includes('/mark'));
+      const badge = at => b.evalIn(at, `chrome.action.getBadgeText({})`);
+      assert.equal(await badge(page), '!');
       // Closed without an answer, it comes back when an agent needs it.
       await fetch(`http://127.0.0.1:${b.port}/json/close/${page.id}`);
       await until('page closed', async () => !(await b.targets()).some(t => t.id === page.id));
@@ -79,6 +81,7 @@ try {
       await asks(again);
       await b.evalIn(again, `document.getElementById('agree').click()`);
       await until('says so', async () => /early is connected/.test(await b.evalIn(again, `document.getElementById('title').textContent`)));
+      await until('the icon is quiet', async () => (await badge(again)) === '');
       has(await m.call('tabs', { action: 'open', url: `${A}/mark` }), 'marked');
       await m.close();
     },
@@ -91,6 +94,19 @@ try {
           fails(await (await b.agent('other')).call('tabs', { action: 'list' }), says);
         }
       } finally { writeFileSync(file, real); }
+    },
+    async 'a copy that the helper does not let in says so'() {
+      const file = join(b.profile, 'NativeMessagingHosts/com.openbrowsable.host.json'), note = readFileSync(file, 'utf8');
+      await user.tell(`{type:'welcome'}`);
+      const page = await b.welcome();
+      const shows = (title, badge) => until(title, () => b.evalIn(page, `chrome.action.getBadgeText({}).then(t => t === '${badge}' && document.getElementById('title').textContent === '${title}' && document.getElementById('store').offsetHeight > 0 === ${badge === '!'})`).catch(() => false));
+      try {
+        // What Chrome does to a copy with another id, seen from the helper's side.
+        writeFileSync(file, JSON.stringify({ ...JSON.parse(note), allowed_origins: [`chrome-extension://${'a'.repeat(32)}/`] }));
+        for (const f of readdirSync(join(b.home, 'run')).filter(f => f.endsWith('.json'))) process.kill(parseInt(f));
+        await shows('This copy cannot connect', '!');
+      } finally { writeFileSync(file, note); }
+      await shows('Ready for your agent', '');
     },
     async 'it can be tried without an agent'() {
       const out = await new Promise(done => {

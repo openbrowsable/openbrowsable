@@ -239,6 +239,6 @@ The website is in `site/`: plain HTML, CSS and JavaScript, with nothing to build
 
 ## Status
 
-Early. Tested on macOS with Chrome 159. The Linux and Windows install paths are written but have not been tried.
+Early. Tested on macOS with Chrome 159, and tried on Windows 11 with Claude Code. The Linux install path is written but has not been tried.
 
 Apache-2.0. Includes [gifenc](https://github.com/mattdesl/gifenc) (MIT).

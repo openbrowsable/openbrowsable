@@ -35,7 +35,7 @@ function doctor() {
     for (const [name, dir] of Object.entries(BROWSERS)) if (existsSync(dir)) line(existsSync(manifestFile(dir)), `${name} registration`, again);
   }
   const live = listBrowsers();
-  line(live.length > 0, `connected browsers: ${live.map(b => (b.profile ? `${b.profile} (${b.name})` : b.name)).join(', ') || 'none'}`, `open the browser, and add the extension if it is not there yet: ${STORE}`);
+  line(live.length > 0, `connected browsers: ${live.map(b => (b.profile ? `${b.profile} (${b.name})` : b.name)).join(', ') || 'none'}`, `open the browser, and add the extension if it is not there yet: ${STORE}\n           If it is there, its ID on chrome://extensions must be ${EXTENSION}`);
   process.exitCode = live.length ? 0 : 1;
 }
 
