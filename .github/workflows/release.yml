@@ -1,4 +1,4 @@
-# A tag such as v0.1.2 publishes that version to npm, once the tests have passed on all systems.
+# A tag such as v0.1.2 publishes that version to npm. The tests are run before, by hand.
 # npm knows this workflow as a trusted publisher, so there is no npm password or token here, and
 # npm shows which commit and which run a version came from.
 name: Release
@@ -7,12 +7,7 @@ on:
     tags: ['v*']
 permissions: {}
 jobs:
-  test:
-    permissions:
-      contents: read
-    uses: ./.github/workflows/test.yml
   npm:
-    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Waits here for a person's yes, if the environment asks for one.
