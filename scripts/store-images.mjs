@@ -1,20 +1,23 @@
 // Makes the pictures for the store listing: npm run store:images
+// With "share" it makes only site/share.png, which chat apps show beside a link to the website:
+//   npm run site:share
 // store/pages.mjs holds the made-up apps, store/capture.mjs photographs the extension at work in
 // them, and store/art.mjs puts the photos together.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, until } from '../test/browser.mjs';
-import { STYLE, pictures } from './store/art.mjs';
+import { STYLE, pictures, share } from './store/art.mjs';
 import { capture, photo } from './store/capture.mjs';
 
-const out = fileURLToPath(new URL('../store/images/', import.meta.url));
+const only = process.argv[2] === 'share';
+const out = fileURLToPath(new URL(only ? '../site/' : '../store/images/', import.meta.url));
 mkdirSync(out, { recursive: true });
 
 const b = await launch({ size: '900,700' });
 try {
-  const shots = await capture(b);
-  await Promise.all(Object.entries(pictures(shots)).map(async ([name, [width, height, tone, body]]) => {
+  const all = only ? { share } : pictures(await capture(b));
+  await Promise.all(Object.entries(all).map(async ([name, [width, height, tone, body]]) => {
     const t = await (await fetch(`http://127.0.0.1:${b.port}/json/new?about:blank`, { method: 'PUT' })).json();
     await b.evalIn(t, `document.open(); document.write(${JSON.stringify(`${STYLE}<body class="${tone}">${body}`)}); document.close(); 1`);
     // Without its typeface the headline would be missing from the picture.

@@ -50,6 +50,11 @@ export const STYLE = `<!doctype html><meta charset="utf-8"><link rel="stylesheet
   .halo { position: relative } .halo::before { content: ""; position: absolute; inset: -7px; border-radius: inherit; background: conic-gradient(from 210deg, #1a73e8, #6d5bff, #9334e6, #6d5bff, #1a73e8, #00a3a3, #188038, #00a3a3, #1a73e8) } .halo::after { content: ""; position: absolute; z-index: -1; inset: -20px; border-radius: inherit; background: conic-gradient(from 210deg, #1a73e8, #6d5bff, #9334e6, #6d5bff, #1a73e8, #00a3a3, #188038, #00a3a3, #1a73e8); filter: blur(34px); opacity: .75 } .halo svg { position: relative }
 </style>`;
 
+// What chat apps show beside a link to the website. Some cut it to the square in the middle, so
+// everything that matters is in there.
+export const share = [1200, 630, 'ink', `${at(385, 78, being({ w: 430, h: 262, r: 29, bar: 66, eye: [35, 88, 35], look: [175, 120], dots: [33, 20], tabs: [106, 88] }))}${at(742, 234, pointer(AGENTS['Claude Code'], 78))}${at(346, 214, pointer(AGENTS.Antigravity, 58))}${at(790, 112, pointer(AGENTS.opencode, 50))}
+  <h1 style="left:0;right:0;top:414px;text-align:center;font-size:60px;line-height:1.08">Let your coding agent<br>check its own work</h1>`];
+
 export function pictures(s) {
   const L = `localhost:${s.port}`, birch = mark('B', '#1f4a3b'), harbor = mark('H', '#27408b'), sprint = mark('S', '#5b3aa8');
   const column = (i, name, title, icon, page) => { const x = 56 + i * 402; return `<div class="lane" style="position:absolute;left:${x}px;top:190px;width:364px">${group(name, title, icon, 1)}</div><div class="card" style="left:${x}px;top:240px;border-radius:0 0 16px 16px"><img src="${page}" width="364"></div>`; };

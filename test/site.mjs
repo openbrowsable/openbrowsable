@@ -1,5 +1,6 @@
 // Opens the website from disk, as a visitor's browser would lay it out, and uses it.
 //   CHROME=... node test/site.mjs
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { launch, sleep } from './browser.mjs';
 
@@ -122,6 +123,14 @@ const privacy = Promise.all([390, 1440].map(async width => {
   check(`privacy policy at ${width}: fits, and has no errors`, p.errors.join() || await p.js(`return document.documentElement.scrollWidth > innerWidth && 'wider than the window';`));
   p.close();
 }));
+
+// Chat apps read these tags, need the picture's full address, and take the page's word for its size.
+for (const page of ['index.html', 'privacy.html']) {
+  const html = readFileSync(new URL(`../site/${page}`, import.meta.url), 'utf8'), tag = name => html.match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)">`))?.[1];
+  const png = readFileSync(new URL('../site/share.png', import.meta.url)), size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
+  check(`${page}: a link to it shows the picture`, !/^https:\/\/openbrowsable\.github\.io\/share\.png\?v=\w{8}$/.test(tag('og:image')) ? `${tag('og:image')}` : `${tag('og:image:width')}x${tag('og:image:height')}` !== size && `it is ${size}`);
+  check(`${page}: a link to it shows the page's own words`, tag('og:description') !== tag('description') || !html.includes(`<title>${tag('og:title')}</title>`) ? `${tag('og:title')}: ${tag('og:description')}` : '');
+}
 
 try { await Promise.all([...layouts, use, privacy]); } finally { await chrome.close(); }
 console.log(`\n${passed} passed, ${failed} failed`);
