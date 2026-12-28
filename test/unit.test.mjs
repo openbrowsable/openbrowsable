@@ -311,3 +311,9 @@ test('the command for Claude Code is the same everywhere and works in PowerShell
     assert.deepEqual([...new Set(all)], ['claude mcp add --scope user openbrowsable npx openbrowsable@latest mcp'], f);
   }
 });
+
+test('the pages of the site name the current version of every style and script', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, [new URL('../scripts/stamp.mjs', import.meta.url).pathname, '--check'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
