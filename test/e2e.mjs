@@ -14,13 +14,17 @@ const filter = process.argv.slice(2).find(a => !a.startsWith('--'));
 const part = process.argv.find(a => a.startsWith('--part='))?.slice(7);
 
 if (!filter && !part) {
-  // Each part has its own browser and shares nothing, so run them side by side.
-  const codes = await Promise.all(['user', 'pages', 'agents', 'profiles', 'quiet', 'setup'].map(p => new Promise(done => {
+  // Each part has its own browser and shares nothing, so run them side by side. Not on Windows:
+  // there one entry in the registry says where the helper is, for every Chrome.
+  const run = p => new Promise(done => {
     const child = spawn(process.execPath, [process.argv[1], `--part=${p}`, ...process.argv.slice(2)], { stdio: ['ignore', 'pipe', 'inherit'] });
     let out = '';
     child.stdout.on('data', d => { out += d; });
     child.on('close', code => { console.log(`== ${p}\n${out}`); done(code); });
-  })));
+  });
+  const parts = ['setup', 'user', 'pages', 'agents', 'profiles', 'quiet'], codes = [];
+  const lanes = process.platform === 'win32' ? 1 : Number(process.env.LANES) || parts.length;
+  await Promise.all(Array.from({ length: lanes }, async () => { while (parts.length) codes.push(await run(parts.shift())); }));
   process.exit(codes.some(Boolean) ? 1 : 0);
 }
 const PARTS = { setup: 'setup', profiles: 'profiles', quiet: 'quiet', permission: 'user', consent: 'agents', handoff: 'user', forms: 'pages', dialogs: 'pages', frames: 'pages', page: 'pages', 'many agents': 'agents', 'closed pages': 'agents', mouse: 'agents', border: 'agents' };
@@ -58,7 +62,7 @@ try {
       fails(await m.call('tabs', { action: 'list' }), /not turned OpenBrowsable on/);
       console.log(`      connected ${Date.now() - begin} ms after the agent started`);
       assert.ok(Date.now() - begin < 15_000);
-      const note = JSON.parse(readFileSync(join(b.profile, 'NativeMessagingHosts/com.openbrowsable.host.json'), 'utf8'));
+      const note = JSON.parse(readFileSync(b.note, 'utf8'));
       assert.deepEqual(note.allowed_origins, [`chrome-extension://${b.extension}/`]);
       const launcher = readFileSync(note.path, 'utf8');
       assert.ok(note.path.startsWith(b.home) && launcher.includes(join(b.home, 'host/native-host.mjs')), launcher);
@@ -96,13 +100,15 @@ try {
       } finally { writeFileSync(file, real); }
     },
     async 'a copy that the helper does not let in says so'() {
-      const file = join(b.profile, 'NativeMessagingHosts/com.openbrowsable.host.json'), note = readFileSync(file, 'utf8');
+      const file = b.note, note = readFileSync(file, 'utf8');
       await user.tell(`{type:'welcome'}`);
       const page = await b.welcome();
       const shows = (title, badge) => until(title, () => b.evalIn(page, `chrome.action.getBadgeText({}).then(t => t === '${badge}' && document.getElementById('title').textContent === '${title}' && document.getElementById('store').offsetHeight > 0 === ${badge === '!'})`).catch(() => false));
       try {
         // What Chrome does to a copy with another id, seen from the helper's side.
         writeFileSync(file, JSON.stringify({ ...JSON.parse(note), allowed_origins: [`chrome-extension://${'a'.repeat(32)}/`] }));
+        // A helper that dies right after it started is not tried again for a while.
+        await sleep(5100);
         for (const f of readdirSync(join(b.home, 'run')).filter(f => f.endsWith('.json'))) process.kill(parseInt(f));
         await shows('This copy cannot connect', '!');
       } finally { writeFileSync(file, note); }
@@ -118,7 +124,7 @@ try {
       assert.match(out, /Opened tab \d+[^]*marked[^]*This is what an agent gets/);
     },
     async 'later agents change nothing'() {
-      const files = ['native-host', 'host/about.json', 'host/native-host.mjs'].map(f => join(b.home, f));
+      const files = [process.platform === 'win32' ? 'native-host.bat' : 'native-host', 'host/about.json', 'host/native-host.mjs'].map(f => join(b.home, f));
       const times = () => files.map(f => statSync(f).mtimeMs);
       const before = times();
       has(await (await b.agent('second')).call('tabs', { action: 'open' }));
@@ -995,7 +1001,8 @@ try {
       assert.ok(rows.length >= (part === 'setup' ? 2 : 5), String(rows.length));
       assert.ok(rows.every(r => r.agent && r.tool && r.t));
       assert.ok(!/hunter2|pw1|Ann/.test(all), 'typed text leaked');
-      assert.equal(statSync(join(dir, readdirSync(dir)[0])).mode & 0o077, 0);
+      // Windows has no such marks. There it is the user's own folder that others cannot open.
+      if (process.platform !== 'win32') assert.equal(statSync(join(dir, readdirSync(dir)[0])).mode & 0o077, 0);
     },
   });
 } finally {
@@ -1003,4 +1010,5 @@ try {
   site.close();
 }
 console.log(`\n${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+// A test that was given up on may still be waiting for something. That must not keep this running.
+process.stdout.write('', () => process.exit(failed ? 1 : 0));

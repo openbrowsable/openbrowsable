@@ -1,10 +1,9 @@
 // Opens the website from disk, as a visitor's browser would lay it out, and uses it.
 //   CHROME=... node test/site.mjs
 import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { launch, sleep } from './browser.mjs';
 
-const url = pathToFileURL(new URL('../site/index.html', import.meta.url).pathname).href;
+const url = new URL('../site/index.html', import.meta.url).href;
 const chrome = await launch({ size: '1440,900' });
 let passed = 0, failed = 0;
 const check = (what, wrong) => { if (wrong) { failed++; console.log(`FAIL  ${what}\n      ${wrong}`); } else { passed++; console.log(`ok    ${what}`); } };

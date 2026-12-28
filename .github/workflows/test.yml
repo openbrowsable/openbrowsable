@@ -1,0 +1,49 @@
+# The same tests as on a developer's computer, on all three systems: npm test, and agents using a
+# real Chrome through the extension. It needs no secrets and changes nothing.
+name: Tests
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, name: macOS }
+          - { os: windows-latest, name: Windows }
+          - { os: ubuntu-latest, name: Ubuntu }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Actions are named by commit, so nobody can change them under us.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      # Ubuntu keeps programs it does not know from making a sandbox, and Chrome will not start without.
+      - if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Get Chrome for Testing
+        run: |
+          npx --yes @puppeteer/browsers@3.3.3 install chrome@stable --path "$RUNNER_TEMP/chrome" --format '{{path}}' | tee chrome.txt
+          echo "CHROME=$(tail -n 1 chrome.txt)" >> "$GITHUB_ENV"
+      - run: npm run test:e2e
+      # How the website looks does not depend on the system.
+      - if: runner.os == 'macOS'
+        run: npm run test:site

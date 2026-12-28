@@ -56,7 +56,7 @@ export async function launch({ headed = false, size = '1200,900', home: shared, 
   const env = { ...process.env, OPENBROWSABLE_HOME: shared ?? join(dir, 'home') };
   let profile = join(dir, 'profile');
   if (fresh) {
-    env.HOME = join(dir, 'u');
+    env.HOME = env.USERPROFILE = join(dir, 'u');
     delete env.OPENBROWSABLE_HOME;
     delete env.XDG_CONFIG_HOME;
     profile = join(env.HOME, process.platform === 'darwin' ? 'Library/Application Support/Google/ChromeForTesting' : '.config/google-chrome-for-testing');
@@ -77,12 +77,15 @@ export async function launch({ headed = false, size = '1200,900', home: shared, 
     const gone = new Promise(r => child.once('exit', r));
     child.kill();
     await Promise.race([gone, sleep(5000)]);
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+    // Windows lets go of files a moment after the program that had them is gone.
+    rmSync(dir, { recursive: true, force: true, maxRetries: 20 });
   };
   try {
     const port = await until('debug port', () => { try { return readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { return null; } });
     const extension = execFileSync(process.execPath, [cli, 'id'], { env }).toString().trim();
     const home = env.OPENBROWSABLE_HOME ?? join(env.HOME, '.openbrowsable');
+    // What tells Chrome where the helper is, and which extension may start it.
+    const note = process.platform === 'win32' ? join(home, 'com.openbrowsable.host.json') : join(profile, 'NativeMessagingHosts/com.openbrowsable.host.json');
     if (!fresh) await until('native host', () => { try { execFileSync(process.execPath, [cli, 'doctor'], { env, stdio: 'ignore' }); return true; } catch { return false; } }, 15_000);
 
     const agent = async (name, extra) => {
@@ -156,7 +159,7 @@ export async function launch({ headed = false, size = '1200,900', home: shared, 
       await evalIn(page, `chrome.runtime.sendMessage({ type: 'agree' }).then(() => 1)`);
       return { tell: message => evalIn(page, `chrome.runtime.sendMessage(${message}).then(r => r?.value)`) };
     };
-    return { agent, user, welcome, env, profile, home, port, extension, targets, evalIn, raw, openProfile, close };
+    return { agent, user, welcome, env, profile, home, note, port, extension, targets, evalIn, raw, openProfile, close };
   } catch (e) {
     await close();
     throw e;

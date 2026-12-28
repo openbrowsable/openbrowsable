@@ -11,7 +11,7 @@ Everything to fill in on the developer dashboard, in its order. Pictures are in 
 5. Publish the npm package. A reviewer needs it to try the extension, and its helper only lets in the id from step 2.
 6. Run `npm run zip` again, upload it, fill in the rest below, and send it for review.
 
-For a new version: raise it in `package.json`, `package-lock.json` and `extension/manifest.json`, run all tests, commit, `npm publish`, `npm run zip`, and upload the zip on the Package tab. Then paste what changed here since the last version, and send it for review.
+For a new version: raise it in `package.json`, `package-lock.json` and `extension/manifest.json`, write what is new into `CHANGELOG.md`, commit and push. When the tests on GitHub are green, `git tag v<version>` and `git push origin v<version>`: GitHub tests it once more and publishes it to npm. Then `npm run zip`, and upload the zip on the Package tab. Then paste what changed here since the last version, and send it for review.
 
 Google says a review takes a few days for most extensions, and up to a few weeks. New developers and powerful permissions take longer, and this has both.
 

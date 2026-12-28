@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { fileFor, misfit } from '../host/mcp-server.mjs';
 import { PROTOCOL, FrameDecoder, LineDecoder, encodeFrame, encodeLine, splitForChrome } from '../host/protocol.mjs';
 import { TOOLS } from '../host/tools.mjs';
@@ -218,13 +219,37 @@ test('every advertised tool exists in the extension and the reverse', async () =
 });
 
 test('every link to the store leads to the extension the helper lets in', () => {
-  const file = path => new URL(`../${path}`, import.meta.url).pathname;
+  const file = path => fileURLToPath(new URL(`../${path}`, import.meta.url));
   const id = execFileSync(process.execPath, [file('host/cli.mjs'), 'id']).toString().trim();
   for (const path of ['README.md', 'site/index.html']) {
     const links = [...readFileSync(file(path), 'utf8').matchAll(/chromewebstore\.google\.com\/detail\/([\w-]+)/g)].map(m => m[1]);
     assert.ok(links.length, path);
     for (const link of links) assert.equal(link, id, path);
   }
+});
+
+// What SECURITY.md promises. Pages an agent opens are loaded by Chrome, not by this code.
+test('nothing in the helper or the extension goes to the network by itself', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const files = ['host', 'extension'].flatMap(d => readdirSync(join(root, d), { recursive: true }).map(f => join(root, d, f))).filter(f => /\.(m?js|html|css)$/.test(f));
+  assert.ok(files.length > 20);
+  for (const f of files) {
+    // The one fetch() turns a picture that is already here into another format.
+    const code = readFileSync(f, 'utf8').replaceAll('fetch(`data:image/jpeg;base64,', '');
+    const found = code.match(/\bfetch\(|XMLHttpRequest|new (?:WebSocket|EventSource|WebTransport)|sendBeacon|importScripts|(?:node:|['"])(?:https?|http2|tls|dgram|dns)['"]|src="(?:https?:)?\/\/|<link[^>]+href="(?:https?:)?\/\/|@import|url\(['"]?(?:https?:)?\/\//g);
+    assert.equal(found, null, `${f}: ${found}`);
+  }
+  // The only connections are to a local socket, by its path.
+  const connects = readFileSync(join(root, 'host/mcp-server.mjs'), 'utf8').match(/\bconnect\([^)]*\)/g), listens = readFileSync(join(root, 'host/native-host.mjs'), 'utf8').match(/\.listen\([^)]*\)/g);
+  assert.ok(connects.every(c => /socket/i.test(c)) && listens.every(l => /socket/i.test(l)), `${connects} ${listens}`);
+});
+
+test('the change log and the version belong together', () => {
+  const root = new URL('../', import.meta.url), read = f => readFileSync(new URL(f, root), 'utf8');
+  const { version } = JSON.parse(read('package.json'));
+  assert.equal(JSON.parse(read('extension/manifest.json')).version, version);
+  assert.equal(JSON.parse(read('package-lock.json')).version, version);
+  assert.ok(execFileSync(process.execPath, [fileURLToPath(new URL('scripts/changes.mjs', root)), version]).toString().length > 50);
 });
 
 test('agents get a name people know', () => {
@@ -317,6 +342,6 @@ test('the command for Claude Code is the same everywhere and works in PowerShell
 
 test('the pages of the site name the current version of every style and script', async () => {
   const { spawnSync } = await import('node:child_process');
-  const r = spawnSync(process.execPath, [new URL('../scripts/stamp.mjs', import.meta.url).pathname, '--check'], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/stamp.mjs', import.meta.url)), '--check'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
