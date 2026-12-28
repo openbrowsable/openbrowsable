@@ -36,14 +36,17 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm test
+      # The rest runs even if that failed, to see everything that is wrong at once.
       # Ubuntu keeps programs it does not know from making a sandbox, and Chrome will not start without.
-      - if: runner.os == 'Linux'
+      - if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Get Chrome for Testing
+        if: ${{ !cancelled() }}
         run: |
           npx --yes @puppeteer/browsers@3.3.3 install chrome@stable --path "$RUNNER_TEMP/chrome" --format '{{path}}' | tee chrome.txt
           echo "CHROME=$(tail -n 1 chrome.txt)" >> "$GITHUB_ENV"
-      - run: npm run test:e2e
+      - if: ${{ !cancelled() }}
+        run: npm run test:e2e
       # How the website looks does not depend on the system.
-      - if: runner.os == 'macOS'
+      - if: ${{ !cancelled() && runner.os == 'macOS' }}
         run: npm run test:site

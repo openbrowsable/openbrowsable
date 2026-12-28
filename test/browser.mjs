@@ -66,7 +66,8 @@ export async function launch({ headed = false, size = '1200,900', home: shared, 
   }
   const flags = [
     ...(headed ? [] : ['--headless=new']), `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check',
-    '--use-mock-keychain', '--site-per-process', `--window-size=${size}`, '--disable-features=DisableLoadExtensionCommandLineSwitch', `--load-extension=${join(root, 'extension')}`,
+    '--use-mock-keychain', '--site-per-process', '--disable-lcd-text', // or letters get coloured edges, and tests look for colours
+    `--window-size=${size}`, '--disable-features=DisableLoadExtensionCommandLineSwitch', `--load-extension=${join(root, 'extension')}`,
   ];
   const child = spawn(chrome, [...flags, 'about:blank'], { env, stdio: 'ignore' });
   const clients = [];
@@ -77,8 +78,9 @@ export async function launch({ headed = false, size = '1200,900', home: shared, 
     const gone = new Promise(r => child.once('exit', r));
     child.kill();
     await Promise.race([gone, sleep(5000)]);
-    // Windows lets go of files a moment after the program that had them is gone.
-    rmSync(dir, { recursive: true, force: true, maxRetries: 20 });
+    // Chrome's other processes end a moment later, and may still have or write files. What is left
+    // after that is in the system's own folder for temporary files.
+    for (let i = 0; i < 15; i++) try { rmSync(dir, { recursive: true, force: true }); break; } catch { await sleep(200); }
   };
   try {
     const port = await until('debug port', () => { try { return readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { return null; } });

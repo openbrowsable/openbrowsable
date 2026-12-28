@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fileFor, misfit } from '../host/mcp-server.mjs';
 import { PROTOCOL, FrameDecoder, LineDecoder, encodeFrame, encodeLine, splitForChrome } from '../host/protocol.mjs';
@@ -298,7 +298,7 @@ test('sets up the browsers it finds, keeps the newest helper, and cleans up', { 
 });
 
 test('saved files get the ending they should have', () => {
-  for (const [path, type, wants] of [['/a/shot.png', 'jpg', '/a/shot.jpg'], ['/a/shot.JPEG', 'jpg', '/a/shot.JPEG'], ['/a/.zshrc', 'jpg', '/a/.zshrc.jpg'], ['/a/run.sh', 'html', '/a/run.sh.html'], ['/a/b.html', 'gif', '/a/b.gif'], ['/a/v1.2', 'gif', '/a/v1.2.gif']]) assert.equal(fileFor(path, type), wants);
+  for (const [path, type, wants] of [['/a/shot.png', 'jpg', '/a/shot.jpg'], ['/a/shot.JPEG', 'jpg', '/a/shot.JPEG'], ['/a/.zshrc', 'jpg', '/a/.zshrc.jpg'], ['/a/run.sh', 'html', '/a/run.sh.html'], ['/a/b.html', 'gif', '/a/b.gif'], ['/a/v1.2', 'gif', '/a/v1.2.gif']]) assert.equal(fileFor(path, type), resolve(wants));
 });
 
 test('the extension and the server count generations alike', () => {
