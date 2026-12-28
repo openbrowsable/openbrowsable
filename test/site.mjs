@@ -96,6 +96,14 @@ const use = (async () => {
   let names;
   for (let i = 0; i < 20 && names !== 'Copy prompt,Copy'; i++) { await sleep(250); names = await p.js(`return all('[data-copy]').map(b => b.textContent).join()`); }
   check('copy buttons get their name back', names !== 'Copy prompt,Copy' && names);
+  for (const id of ['why', 'ask', 'setup']) check(`the menu stays on top and leaves the start of "${id}" free`, await p.js(`
+    document.documentElement.style.scrollBehavior = 'auto';
+    document.querySelector('.menu a[href="#${id}"]').click();
+    const bar = document.querySelector('.menu').getBoundingClientRect(), head = $('${id}').querySelector('h2').getBoundingClientRect();
+    const over = document.elementFromPoint(innerWidth / 2, 20)?.closest('.menu');
+    return scrollY > 100 && bar.top === 0 && over && head.top >= bar.bottom && head.top < innerHeight ? '' : JSON.stringify({ scrollY, bar: bar.top, end: bar.bottom, head: head.top });`));
+  check('the menu lines up with the page', await p.js(`const x = s => Math.round(document.querySelector(s).getBoundingClientRect().left); return x('.menu .icon') === x('h1') ? '' : x('.menu .icon') + ' and ' + x('h1');`));
+  check('the logo leads back to the top', await p.js(`document.querySelector('.menu .logo').click(); return scrollY || '';`));
   const look = (x, y) => p.js(`dispatchEvent(new PointerEvent('pointermove', { clientX: ${x}, clientY: ${y} })); return $('look').style.transform`);
   await p.js(`$('look').ownerSVGElement.scrollIntoView({ behavior: 'instant' })`);
   const left = await look(0, 400), right = await look(1440, 400);
