@@ -9,8 +9,10 @@ let passed = 0, failed = 0;
 const check = (what, wrong) => { if (wrong) { failed++; console.log(`FAIL  ${what}\n      ${wrong}`); } else { passed++; console.log(`ok    ${what}`); } };
 
 // One connection per tab that stays open, because the size and theme last only as long as it does.
+// Chrome drops a connection now and then when all pages are opened at once.
+const again = async (open, left = 5) => { try { return await open(); } catch (e) { if (!left) throw e; await sleep(200); return again(open, left - 1); } };
 async function visit(width, height, dark = false, calm = false, page = url) {
-  const tab = await (await fetch(`http://127.0.0.1:${chrome.port}/json/new?about:blank`, { method: 'PUT' })).json();
+  const tab = await (await again(() => fetch(`http://127.0.0.1:${chrome.port}/json/new?about:blank`, { method: 'PUT' }))).json();
   const ws = new WebSocket(tab.webSocketDebuggerUrl), waiting = new Map(), errors = [];
   await new Promise(r => { ws.onopen = r; });
   let id = 0;

@@ -45,7 +45,7 @@ Needs Node 20 or newer and Chrome 125 or newer (or another Chromium browser).
    claude mcp add --scope user openbrowsable npx openbrowsable@latest mcp
    ```
 
-   For others, the command is `npx` with the arguments `-y`, `openbrowsable@latest` and `mcp`. If your agent cannot find `npx`, use its full path, which `which npx` prints.
+   For others, the command is `npx` with the arguments `-y`, `openbrowsable@latest` and `mcp`. If it does not start, run `npx -v` in a terminal first. If that fails, `npx` itself is broken. [What to do then](https://openbrowsable.github.io/setup.txt), also on Windows.
 
 That is all. The first time your agent starts it, it sets up the browser's side by itself: it puts a small helper in `~/.openbrowsable`, and a file in the settings folder of each Chromium browser it finds, which lets this extension and no other start that helper. The extension connects by itself, at the latest after half a minute.
 

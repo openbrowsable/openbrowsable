@@ -300,6 +300,9 @@ test('the prompt that sets an agent up is the same everywhere', () => {
   const steps = read(`site/${/https:\/\/openbrowsable\.github\.io\/(\S+)/.exec(site)[1]}`);
   for (const agent of ['Claude Code', 'Codex', 'Antigravity', 'opencode', 'Gemini CLI', 'Cursor', 'VS Code', 'Any other agent']) assert.ok(steps.includes(`\n${agent}. `), agent);
   assert.doesNotMatch(steps, / -- /);
+  // Every entry in it can be pasted as it stands.
+  const entries = steps.match(/"openbrowsable": \{.*\}/g).map(e => JSON.parse(`{${e}}`).openbrowsable);
+  assert.deepEqual(entries.map(e => [e.command, ...e.args.slice(-3)]), [['npx', '-y', 'openbrowsable@latest', 'mcp'], ['node', '-y', 'openbrowsable@latest', 'mcp']]);
 });
 
 test('the command for Claude Code is the same everywhere and works in PowerShell', () => {
