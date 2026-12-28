@@ -25,6 +25,7 @@ async function onHost(m) {
   await ready;
   if (m.type === 'session') {
     sessions.begin(m.session, m.client);
+    chrome.storage.local.set({ met: true });
     refresh();
   } else if (m.type === 'session_end') {
     endSession(m.session);
@@ -180,7 +181,7 @@ const PANEL = {
       id: s.id, name: s.name, color: s.color, connected: s.connected, paused: s.paused,
       tabs: (await sessions.tabsOf(s)).map(t => ({ id: t.id, title: t.title })),
     })));
-    return { agreed: await policy.agreed(), link: bridge.status, profile: (await bridge.profile()).name, asks: asks.pending(), agents, settings: await policy.settings(), recent: recent.slice(-30).reverse() };
+    return { agreed: await policy.agreed(), met: !!(await chrome.storage.local.get('met')).met, link: bridge.status, profile: (await bridge.profile()).name, asks: asks.pending(), agents, settings: await policy.settings(), recent: recent.slice(-30).reverse() };
   },
   async tabs() {
     const all = await chrome.tabs.query({ windowType: 'normal' });

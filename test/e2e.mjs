@@ -916,6 +916,20 @@ try {
   });
 
   await group('profiles', {
+    async 'the welcome page calls it ready only once an agent has been here'() {
+      // The helper is there already, as in a second profile, but no agent has come.
+      await until('the helper', async () => (await user.tell(`{type:'state'}`)).link.connected);
+      await user.tell(`{type:'welcome'}`);
+      const page = await b.welcome();
+      const says = (title, how) => until(title, () => b.evalIn(page, `document.getElementById('title').textContent === ${JSON.stringify(title)} && !!document.getElementById('how').offsetHeight === ${how}`).catch(() => false));
+      await says('Now add it to your agent', true);
+      const m = await b.agent('newcomer');
+      await m.call('tabs', { action: 'list' });
+      await says('newcomer is connected', false);
+      await m.close();
+      await says('Ready for your agent', false);
+      await fetch(`http://127.0.0.1:${b.port}/json/close/${page.id}`);
+    },
     async 'an agent uses the one the user chose, and never moves to another by itself'() {
       const early = await b.agent('early');
       has(await early.call('tabs', { action: 'open', url: `${A}/mark` }), 'marked');
