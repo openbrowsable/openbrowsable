@@ -27,12 +27,23 @@
     <h1 id="title"></h1>
     <p class="lead" id="lead"></p>
     <div id="how">
+      <pre id="prompt">Set up OpenBrowsable for yourself, so that you can use my Chrome. Add it for all my projects, and keep my other MCP servers.
+
+Name: openbrowsable
+Command: npx openbrowsable@latest mcp
+Steps for each agent: https://openbrowsable.github.io/setup.txt
+
+Then tell me how to restart you.</pre>
+      <div class="row copy"><button class="main" id="copy">Copy prompt</button></div>
+      <details>
+      <summary>Or do it yourself</summary>
       <h2>Claude Code</h2>
       <p>Run this in a terminal, then start Claude Code.</p>
-      <pre>claude mcp add --scope user openbrowsable -- npx -y openbrowsable@latest mcp</pre>
+      <pre>claude mcp add --scope user openbrowsable npx openbrowsable@latest mcp</pre>
       <h2>Other agents</h2>
       <p>Add an MCP server called openbrowsable with this command. You need Node 20 or newer.</p>
       <pre>npx -y openbrowsable@latest mcp</pre>
+      </details>
     </div>
     <div id="try">
       <h2>Then try it</h2>

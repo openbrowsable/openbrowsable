@@ -107,7 +107,7 @@ async function draw() {
       el('div', { className: 'row' }, el('button', { textContent: 'Read and turn on', className: 'main', onclick: () => tell('welcome') })));
   } else if (!s.link.connected) {
     $('link').replaceChildren(el('p', {}, 'No agent has set up this browser yet. Add OpenBrowsable to your agent and start it. For Claude Code, run:'),
-      el('pre', { textContent: 'claude mcp add --scope user openbrowsable -- npx -y openbrowsable@latest mcp' }),
+      el('pre', { textContent: 'claude mcp add --scope user openbrowsable npx openbrowsable@latest mcp' }),
       el('p', {}, 'For others, the command is npx with -y openbrowsable@latest mcp. This then connects by itself.'),
       // Not found is what it is before the first agent has started, so that is no error.
       s.link.error && !/not found/i.test(s.link.error) ? el('small', { textContent: s.link.error }) : '', el('div', { className: 'row' }, el('button', { textContent: 'Try again', className: 'main', onclick: () => tell('reconnect') })));

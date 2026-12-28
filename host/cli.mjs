@@ -14,7 +14,7 @@ Next:
 1. Add the extension to your browser, if you have not yet:
    ${STORE}
 2. Add the server to your agent. For Claude Code:
-   claude mcp add --scope user openbrowsable -- npx -y openbrowsable@latest mcp
+   claude mcp add --scope user openbrowsable npx openbrowsable@latest mcp
    For others, command: npx  args: ["-y", "openbrowsable@latest", "mcp"]
 3. Check with: npx openbrowsable doctor`);
 }

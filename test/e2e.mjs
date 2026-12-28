@@ -923,6 +923,7 @@ try {
       const page = await b.welcome();
       const says = (title, how) => until(title, () => b.evalIn(page, `document.getElementById('title').textContent === ${JSON.stringify(title)} && !!document.getElementById('how').offsetHeight === ${how}`).catch(() => false));
       await says('Now add it to your agent', true);
+      assert.match(await b.evalIn(page, `(async () => { const c = document.getElementById('copy'); c.click(); await new Promise(r => setTimeout(r, 200)); return c.textContent; })()`), /^(Copied|Selected)$/);
       const m = await b.agent('newcomer');
       await m.call('tabs', { action: 'list' });
       await says('newcomer is connected', false);

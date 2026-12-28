@@ -290,3 +290,24 @@ test('the store listing fits the extension', () => {
   assert.deepEqual(explained.sort(), [...manifest.permissions].sort());
   assert.equal(manifest.host_permissions, undefined);
 });
+
+test('the prompt that sets an agent up is the same everywhere', () => {
+  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const [site, page] = ['site/index.html', 'extension/welcome.html'].map(f => /<pre id="prompt">([^<]+)<\/pre>/.exec(read(f))[1]);
+  assert.equal(site, page);
+  assert.ok(read('README.md').includes(site.replace(/^(?=.)/gm, '   ')));
+  // It leaves the steps for each agent to a page of ours, which has to be there.
+  const steps = read(`site/${/https:\/\/openbrowsable\.github\.io\/(\S+)/.exec(site)[1]}`);
+  for (const agent of ['Claude Code', 'Codex', 'Antigravity', 'opencode', 'Gemini CLI', 'Cursor', 'VS Code', 'Any other agent']) assert.ok(steps.includes(`\n${agent}. `), agent);
+  assert.doesNotMatch(steps, / -- /);
+});
+
+test('the command for Claude Code is the same everywhere and works in PowerShell', () => {
+  // PowerShell drops a bare "--", and Claude Code then takes npx's "-y" for its own. npx does
+  // not need it: started by an agent there is no terminal, so it asks nothing.
+  const files = ['README.md', 'extension/panel.js', 'extension/welcome.html', 'host/cli.mjs', 'site/index.html', 'site/js/page.js', 'site/setup.txt'];
+  for (const f of files) {
+    const all = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').match(/claude mcp add[^\n'<]*/g);
+    assert.deepEqual([...new Set(all)], ['claude mcp add --scope user openbrowsable npx openbrowsable@latest mcp'], f);
+  }
+});

@@ -27,10 +27,22 @@ Needs Node 20 or newer and Chrome 125 or newer (or another Chromium browser).
 
 1. [Add the extension to Chrome](https://chromewebstore.google.com/detail/afbpklgllckdeklhmldjpckmjjihmeoa).
 2. **Press "Turn it on"** on the page that opens. It says what agents can see and do. Until you press it, agents get nothing. Do this in each browser profile they may use. If you missed the page, click the puzzle piece in Chrome's toolbar, then OpenBrowsable.
-3. Add it to your agent. For Claude Code:
+3. Add it to your agent. Paste this into it, and it sets itself up:
+
+   ```text
+   Set up OpenBrowsable for yourself, so that you can use my Chrome. Add it for all my projects, and keep my other MCP servers.
+
+   Name: openbrowsable
+   Command: npx openbrowsable@latest mcp
+   Steps for each agent: https://openbrowsable.github.io/setup.txt
+
+   Then tell me how to restart you.
+   ```
+
+   Or do it yourself. For Claude Code:
 
    ```bash
-   claude mcp add --scope user openbrowsable -- npx -y openbrowsable@latest mcp
+   claude mcp add --scope user openbrowsable npx openbrowsable@latest mcp
    ```
 
    For others, the command is `npx` with the arguments `-y`, `openbrowsable@latest` and `mcp`. If your agent cannot find `npx`, use its full path, which `which npx` prints.

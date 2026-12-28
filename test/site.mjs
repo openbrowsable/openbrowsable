@@ -74,6 +74,7 @@ const use = (async () => {
   await press('no', 'The user said no', 'said');
   await press('again', 'Waiting', 'said');
   await press('yes', 'Order placed', 'order');
+  await p.js(`document.querySelector('.self').open = true`);
   for (const [i, wants] of ['claude mcp add', '"mcpServers"', '"servers"', '"mcpServers"', '"mcp"'].entries()) {
     await p.js(`all('#which button')[${i}].click()`);
     const got = await p.js(`return $('c2').textContent`);
@@ -83,12 +84,16 @@ const use = (async () => {
     const config = i === 1 ? JSON.parse(atob(new URL(link).searchParams.get('config'))) : i === 2 ? JSON.parse(decodeURIComponent(link.split('?')[1])) : null;
     check(`button for agent ${i + 1}`, config ? JSON.stringify([config.command, config.args]) !== '["npx",["-y","openbrowsable@latest","mcp"]]' && link : link);
   }
-  for (const i of [0]) {
+  for (const i of [0, 1]) {
     await p.js(`all('[data-copy]')[${i}].click()`);
     await sleep(150);
     // Where the clipboard is out of reach, the text is selected instead.
     check(`copy button ${i + 1}`, await p.js(`const b = all('[data-copy]')[${i}], text = $(b.dataset.copy).textContent; return b.textContent === 'Copied' || (b.textContent === 'Selected' && getSelection().toString().trim() === text.trim()) ? '' : b.textContent;`));
   }
+  // Chrome slows the clocks of a page that nobody looks at.
+  let names;
+  for (let i = 0; i < 20 && names !== 'Copy prompt,Copy'; i++) { await sleep(250); names = await p.js(`return all('[data-copy]').map(b => b.textContent).join()`); }
+  check('copy buttons get their name back', names !== 'Copy prompt,Copy' && names);
   const look = (x, y) => p.js(`dispatchEvent(new PointerEvent('pointermove', { clientX: ${x}, clientY: ${y} })); return $('look').style.transform`);
   await p.js(`$('look').ownerSVGElement.scrollIntoView({ behavior: 'instant' })`);
   const left = await look(0, 400), right = await look(1440, 400);
