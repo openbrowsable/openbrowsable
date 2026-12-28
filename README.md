@@ -27,7 +27,7 @@ Needs Node 20 or newer and Chrome 125 or newer (or another Chromium browser).
 
 1. [Add the extension to Chrome](https://chromewebstore.google.com/detail/afbpklgllckdeklhmldjpckmjjihmeoa).
 2. **Press "Turn it on"** on the page that opens. It says what agents can see and do. Until you press it, agents get nothing. Do this in each browser profile they may use. If you missed the page, click the puzzle piece in Chrome's toolbar, then OpenBrowsable.
-3. Add it to your agent. Paste this into it, and it sets itself up:
+3. Add it to your agent. It has to run on the same computer as Chrome, so not in the cloud. Paste this into it, and it sets itself up:
 
    ```text
    Set up OpenBrowsable for yourself, so that you can use my Chrome. Add it for all my projects, and keep my other MCP servers.
