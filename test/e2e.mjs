@@ -497,7 +497,11 @@ try {
           await a.call('tabs', { action: 'close' });
           await a.call('snapshot', { tabId: id });
         },
-        async 'hover'() { has(await a.call('hover', { target: 'Hover me' }), 'Hovered'); },
+        async 'hover'() {
+          // The mouse may have come across it before, and that already changes its text.
+          await a.call('hover', { target: 'Keys' }); await a.call('eval', { code: `hv.textContent = 'Hover me'; 1` });
+          has(await a.call('hover', { target: 'Hover me' }), 'Hovered');
+        },
         async 'single keys and shortcuts'() { has(await a.call('type', { target: 'Keys', text: 'aB!', keys: true }), 'a B !'); has(await a.call('press', { keys: 'mod+a' })); has(await a.call('press', { keys: 'Delete' })); has(await a.call('eval', { code: `document.querySelector('[aria-label=Keys]').value.length` }), /\n0$/); },
         async 'links to new tabs come along'() {
           const looking = await user.tell(`js:chrome.tabs.query({active:true}).then(t => t.map(x => x.id).join())`);
@@ -515,6 +519,16 @@ try {
           has(await a.call('screenshot', { target: 'Slow' })); has(await a.call('screenshot', { fullPage: true }));
           const pos = JSON.parse((await a.call('eval', { code: `(() => { const r = fake.getBoundingClientRect(); return JSON.stringify([r.x + 20, r.y + 5]) })()` })).text.split('\n').pop());
           has(await a.call('click', { x: pos[0], y: pos[1] }), 'Fake done');
+        },
+        async 'a picture comes soon and shows the page as it is now, in a tab that is not in front'() {
+          await a.call('navigate', { url: `${A}/mark`, tabId: id });
+          for (const [i, want] of [[230, 0, 0], [0, 200, 0], [0, 0, 230], [200, 200, 0], [0, 200, 200], [230, 0, 230]].entries()) {
+            await a.call('eval', { code: `document.documentElement.style.background = 'rgb(${want})'; 1` });
+            const begin = Date.now(), shot = has(await a.call('screenshot', i % 3 === 2 ? { fullPage: true } : {})), took = Date.now() - begin;
+            const got = await user.tell(`js:(async () => { const i = await createImageBitmap(await (await fetch('data:image/jpeg;base64,${shot.image.data}')).blob()); const g = new OffscreenCanvas(i.width, i.height).getContext('2d'); g.drawImage(i, 0, 0); return [...g.getImageData(i.width / 2, i.height - 100, 1, 1).data].slice(0, 3); })()`);
+            assert.ok(got.every((v, k) => Math.abs(v - want[k]) < 25), `picture ${i + 1} is ${got}, not ${want}`);
+            assert.ok(took < 3000, `picture ${i + 1} took ${took} ms`);
+          }
         },
         async 'batch runs steps and stops at the first error'() {
           await a.call('navigate', { url: `${A}/form` });

@@ -246,6 +246,6 @@ First published on 27 December 2026, by one person, so expect rough edges.
 - **Tested on every change**, on macOS, Windows and Ubuntu: agents use a real Chrome through the extension. [See the runs](https://github.com/openbrowsable/openbrowsable/actions/workflows/test.yml).
 - **Used by hand** on macOS with Claude Code, Antigravity and opencode, and on Windows 11 with Claude Code. Not yet on Linux.
 - **What it does on your computer**, what it cannot protect you from, and where in the code to check: [SECURITY.md](SECURITY.md).
-- **What changed** in each version: [CHANGELOG.md](CHANGELOG.md). `@latest` takes new versions by itself. To decide yourself, name one: `npx openbrowsable@0.1.1 mcp`.
+- **What changed** in each version: [CHANGELOG.md](CHANGELOG.md). `@latest` takes new versions by itself. To decide yourself, name one: `npx openbrowsable@0.1.2 mcp`.
 
 Apache-2.0. Includes [gifenc](https://github.com/mattdesl/gifenc) (MIT).

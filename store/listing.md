@@ -40,7 +40,7 @@ WHAT YOU GET
 
 WHAT YOU NEED
 This extension does nothing by itself. You need an agent that can start a local MCP server, and Node 20 or newer. After installing, press "Turn it on" on the page that opens. The next page has a prompt to copy into your agent, which then sets itself up. That also puts a small helper program on your computer, through which agents reach this extension.
-Tested with Claude Code, Antigravity and opencode on macOS, and tried with Claude Code on Windows 11. Linux is untested.
+Used with Claude Code, Antigravity and opencode on macOS, and with Claude Code on Windows 11. Every change is tested on macOS, Windows and Ubuntu.
 
 YOUR DATA
 Agents can read the pages in their own tabs, including sites you are logged in to: text, pictures, addresses, console messages and network requests. This goes to the agent on your computer that asked, and most agents pass it on to the company behind their AI model. OpenBrowsable has no server, and its makers receive nothing. Nothing is read until you press "Turn it on".

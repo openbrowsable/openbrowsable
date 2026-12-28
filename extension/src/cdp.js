@@ -13,7 +13,7 @@ const fresh = tabId => ({
   tabId, attached: false, attaching: null, mainFrame: null, pageUrl: 'about:blank',
   kids: new Map(), kidNumbers: new Map(), // out-of-process iframes
   console: [], net: new Map(), loading: false, navs: 0,
-  dialog: null, dialogWaiters: new Set(), chooser: null,
+  dialog: null, dialogWaiters: new Set(), chooser: null, frame: null,
   refs: new Map(), last: null, popups: [], viewport: null, recording: null, idle: null, show: null, color: null, approved: null, leaving: null,
 });
 export const stateOf = tabId => tabs.get(tabId);
@@ -125,6 +125,12 @@ const EVENTS = {
     if (!s.kidNumbers.has(targetId)) s.kidNumbers.set(targetId, s.kidNumbers.size + 1);
     s.kids.set(p.sessionId, { targetId, parent: from, n: s.kidNumbers.get(targetId) });
     setup(s, p.sessionId).catch(() => {});
+  },
+  'Page.screencastFrame'(s, p, from) {
+    if (from) return;
+    s.frame?.(p.data);
+    // Without a word back, Chrome stops after the first few.
+    send(s, 'Page.screencastFrameAck', { sessionId: p.sessionId }).catch(() => {});
   },
   'Target.detachedFromTarget'(s, p) { s.kids.delete(p.sessionId); },
   'Runtime.consoleAPICalled'(s, p) {

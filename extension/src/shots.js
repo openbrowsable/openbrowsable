@@ -3,8 +3,29 @@ import { GIFEncoder, quantize, applyPalette } from '../vendor/gifenc.js';
 import { send } from './cdp.js';
 import { boxOf, view } from './page.js';
 import { conceal, paintPointer } from './presence.js';
+import { ToolError, sleep } from './util.js';
 
-const FRAMES = 80;
+const FRAMES = 80, PATIENCE = 1000, LIMIT = 10_000;
+
+// Chrome on Windows may stop drawing a tab that is not in front. It then leaves a request for a
+// picture without an answer, for more than a minute, and everything after it waits too. While
+// somebody watches a tab through a screencast, Chrome does draw it. If the picture still does
+// not come, what the screencast showed last is as good, except for a part of the page.
+async function capture(s, params) {
+  let last = null;
+  s.frame = data => { last = data; };
+  const shot = send(s, 'Page.captureScreenshot', { format: 'jpeg', quality: 90, optimizeForSpeed: true, ...params }).then(r => r.data);
+  shot.catch(() => {}); // it may fail long after nobody waits for it
+  try {
+    await send(s, 'Page.startScreencast', { format: 'jpeg', quality: 90 }).catch(() => {});
+    const data = await Promise.race([shot, sleep(PATIENCE)]) ?? (params.clip ? null : last) ?? await Promise.race([shot, sleep(LIMIT)]);
+    if (data) return data;
+    throw new ToolError('Chrome gave no picture of this tab. Read it with snapshot instead, or ask the user to bring the tab to the front.');
+  } finally {
+    s.frame = null;
+    send(s, 'Page.stopScreencast').catch(() => {});
+  }
+}
 
 async function grab(s, params = {}) {
   // The border and the pointer are for the user. In a picture for the agent they
@@ -12,7 +33,7 @@ async function grab(s, params = {}) {
   await conceal(s);
   let data;
   try {
-    ({ data } = await send(s, 'Page.captureScreenshot', { format: 'jpeg', quality: 90, optimizeForSpeed: true, ...params }));
+    data = await capture(s, params);
   } finally {
     conceal(s, false);
   }

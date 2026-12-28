@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OpenBrowsable",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Let any MCP agent use this browser, in tabs of their own. You are asked before they buy, send, upload or delete.",
   "minimum_chrome_version": "125",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlvJhUGzpi5jeifCH5t4gQSRfzfWbg/lRr4Tv56IHDd85nfj2bme6F4kJAYq+M8c9eRF/P6LK8mZsqXcwIoJBppzlaD/pnrWybhPP5hsNMemYm0Gdp0Nzz0bHqDUwEff9b5fCAq4iCazn1kg7ubw8W8KbGKDq0DuXDUiFUAc+3UWHI07bhTtqRALF3KZ27OR1yULb7NmtF5hPnZHcksVRxprx50/zK41h2ua8+CTx3WOxkwVufm4Xs6UEWKB7/s8do6/VvF3XD0z2z1dhEeabbADzFIuCcRBMOqP6VfebwyNJ5vmkGxni/TAyC2cpV3oNcNFaF5YIr83+z2C1Ub3gjQIDAQAB",
