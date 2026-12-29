@@ -1,0 +1,55 @@
+/* One bright room. Things float in it, lit from behind in the brand's periwinkle. */
+:root { --ink: #17182c; --soft: #6d7192; --brand: #aeb4ff; --mid: #7b84f6; --deep: #4a51d8; --line: #e7e8f6; --bad: #e0474c; --claude: #1a73e8; --anti: #188038; --open: #9334e6 }
+* { box-sizing: border-box; margin: 0 }
+body { overflow: hidden; background: #fafaff; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision }
+i { font-style: normal }
+#stage { position: relative; overflow: hidden; background: #fafaff; color: var(--ink); font: 500 32px/1.3 "Hanken Grotesk", sans-serif; letter-spacing: -.012em }
+.air { position: absolute; width: 1700px; height: 1700px; margin: -850px 0 0 -850px; border-radius: 50% }
+.world { position: absolute; inset: 0 }
+.node { position: absolute !important; left: 0; top: 0; transform-origin: 0 0; will-change: auto }
+
+.line { position: absolute; left: 0; top: 0; font-weight: 500; letter-spacing: -.042em; line-height: 1.08; white-space: nowrap }
+.line b { font-weight: inherit; display: inline-block; white-space: pre }
+.line s { display: inline-block; text-decoration: none; white-space: pre }
+
+/* a floating thing: white, with a lit edge and a coloured shadow */
+.lit { position: relative; background: #fff; border-radius: var(--r, 40px); box-shadow: 0 0 0 1px #7b84f61f, 0 70px 130px -40px #4a51d870, 0 24px 60px -24px #4a51d838 }
+.lit::after { content: ""; position: absolute; inset: -2px; border-radius: calc(var(--r, 40px) + 2px); padding: 3px; background: linear-gradient(150deg, #7b84f6, #aeb4ff 32%, #e4e6ff 58%, #8f97fb); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; z-index: 3 }
+
+.ask { padding: 34px 52px 38px; border-radius: 52px 52px 14px 52px; background: var(--ink); color: #fff; font-size: 46px; letter-spacing: -.02em; white-space: nowrap; box-shadow: 0 50px 90px -34px #17182c80 }
+.reply { --r: 44px; display: flex; align-items: center; gap: 30px; padding: 40px 58px 42px 44px; font-size: 50px; letter-spacing: -.022em; white-space: nowrap }
+.tick { display: grid; place-items: center; width: 84px; height: 84px; flex: none; border-radius: 50%; background: linear-gradient(140deg, #c9cdff, #7b84f6) } .tick path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+
+.order { --r: 44px; width: 700px; padding: 44px 48px 48px } .order h3 { font-size: 40px; font-weight: 600; letter-spacing: -.025em; margin-bottom: 20px }
+.order .it { display: flex; align-items: center; gap: 24px; padding: 14px 0 } .order .it svg { width: 92px; flex: none } .order .it p { color: var(--soft); font-size: 26px; font-weight: 400 } .order .it > :last-child { margin-left: auto; font-size: 31px }
+.order .code { display: flex; gap: 14px; margin: 20px 0 18px } .order .code span { flex: 1; padding: 18px 24px; border-radius: 18px; background: #f4f5fd; font-size: 30px } .order .code em { padding: 18px 32px; border-radius: 18px; background: #1f4a3b; color: #fff; font: 600 30px/1.3 "Hanken Grotesk" }
+.order .row { display: flex; justify-content: space-between; padding: 7px 0; color: var(--soft); font-size: 31px } .order .sum { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; padding-top: 22px; border-top: 2px solid var(--line); font-size: 40px; font-weight: 600 } .order .sum span + span { font-size: 66px; letter-spacing: -.04em } .bad { color: var(--bad) !important }
+
+/* one box that turns into the next thing */
+.box { position: relative; border-radius: var(--r); overflow: hidden } .box > div { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) }
+.add { display: flex; align-items: center; gap: 30px; font-size: 74px; font-weight: 600; letter-spacing: -.035em; white-space: nowrap; color: var(--ink) }
+.say { width: 1240px; height: 372px; padding: 50px 64px; font-size: 44px; line-height: 1.36; letter-spacing: -.02em } .say .hint { position: absolute; left: 64px; top: 50px; color: #a5a8c4 } .send { position: absolute; right: 40px; bottom: 38px; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: var(--ink) } .send path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
+.joined { display: flex; align-items: center; gap: 28px; font-size: 56px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap }
+
+/* a browser window, and the extension's own cards */
+.win { --r: 20px; width: var(--ww); font: 15px/1.45 system-ui; letter-spacing: 0 } .win .clip { border-radius: var(--r); overflow: hidden; background: #fff; color: #202124 }
+.strip { display: flex; align-items: flex-end; height: 50px; padding: 0 16px; background: #e3e5f6 }
+.lights { display: flex; gap: 8px; align-self: center; margin-right: 18px } .lights i { width: 13px; height: 13px; border-radius: 50%; background: #ff5f57 } .lights i + i { background: #febc2e } .lights i + i + i { background: #28c840 }
+.grp { display: flex; align-items: center; height: 42px; border-bottom: 3px solid var(--c, transparent) } .grp b { margin-right: 7px; padding: 4px 10px 5px; border-radius: 8px; background: var(--c); color: #fff; font: 600 15px/1.2 system-ui; white-space: nowrap }
+.tab { display: flex; align-items: center; gap: 9px; height: 39px; padding: 0 14px; border-radius: 11px 11px 0 0; font-size: 15px; white-space: nowrap; color: #50536b } .tab.top { background: #fff; color: #202124 } .grp.bare .tab { height: 42px; margin-bottom: -3px }
+.ic { width: 19px; height: 19px; flex: none; fill: none; stroke: #5b5e76; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round } .tab .ic { width: 15px; margin-left: 14px } .strip > .ic { align-self: center; margin-left: 12px }
+.mark { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 5px; color: #fff; font: 700 12px Georgia, serif }
+.bar { display: flex; align-items: center; gap: 16px; height: 44px; padding: 0 16px; border-bottom: 1px solid #e6e7f2 } .bar .ic:nth-child(2) { opacity: .4 } .url { display: flex; align-items: center; gap: 10px; flex: 1; height: 31px; padding: 0 13px; border-radius: 16px; background: #f0f1fa; font-size: 15px; white-space: nowrap; overflow: hidden } .url .ic { width: 15px } .me { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #3f4a8a; color: #fff; font: 600 12px system-ui }
+.view { position: relative; height: var(--vh); background: #fff } iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0 }
+.far { position: absolute; inset: 0; z-index: 2; border-radius: var(--r); backdrop-filter: blur(4px); mask: linear-gradient(var(--far, 270deg), transparent 66%, #000); pointer-events: none }
+.panel { --r: 20px; width: 440px } .panel .view { border-radius: var(--r); overflow: hidden; background: var(--brand) }
+.form { --r: 22px; width: 372px } .form .view { border-radius: var(--r); overflow: hidden }
+
+.diff { --r: 36px; width: 1240px; padding: 38px 0 44px; font: 500 37px/1.5 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: -.02em } .diff h4 { padding: 0 48px 22px; font: 600 32px/1.3 "Hanken Grotesk"; color: var(--soft) } .diff p { padding: 9px 48px; white-space: pre } .diff .was { background: #fdecec; color: #b3363b } .diff .now { background: #e9ebff; color: #3a41c4 }
+
+.logo { display: block } .pill { padding: 25px 54px 29px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 48px; font-weight: 500; letter-spacing: -.025em; white-space: nowrap; box-shadow: 0 40px 70px -26px #17182c8c }
+.ring { border-radius: 50%; border: 3px solid var(--mid) } .glow { border-radius: 50%; background: radial-gradient(closest-side, #7b84f6, #aeb4ff99 45%, #aeb4ff00) }
+.hand { width: 66px; filter: drop-shadow(0 10px 12px #17182c4d) }
+.mark-bad { border: 5px solid var(--bad); border-radius: 24px; box-shadow: 0 0 0 10px #e0474c1f }
+.bit { width: 26px; height: 40px; border-radius: 5px }
+.badge { display: flex; align-items: center; gap: 24px; padding: 24px 46px 24px 26px; --r: 70px; font-size: 48px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap }

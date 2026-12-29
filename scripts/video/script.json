@@ -1,0 +1,11 @@
+[
+ ["done",    "Your coding agent just fixed a bug, and it says everything works. But it never opened the browser to check."],
+ ["you",     "So you end up testing it yourself."],
+ ["meet",    "Meet [OpenBrowsable](/ˈOpən bɹˈWzəbᵊl/). It gives your agent the Chrome you already use."],
+ ["setup",   "Setting it up takes two steps. Add the extension to Chrome, then paste one message to your agent."],
+ ["check",   "Now, Claude Code opens the page, tries the fix, and sees that the total is still wrong. So it corrects the code, and checks again."],
+ ["login",   "When a site needs a login, it hands that step to you, and carries on when you're done."],
+ ["buy",     "And before it places an order, it asks you first."],
+ ["trio",    "You can run Claude Code, Antigravity, and [opencode](/ˈOpənkˌOd/) at the same time. Each one works in its own tabs."],
+ ["end",     "[OpenBrowsable](/ˈOpən bɹˈWzəbᵊl/). It's free, and it's open source. Add it to Chrome today."]
+]
