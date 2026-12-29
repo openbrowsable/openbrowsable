@@ -2,6 +2,12 @@
 
 The extension and the npm package carry the same number. Chrome updates the extension by itself, and `npx openbrowsable@latest` takes the newest package at each start.
 
+## 0.1.3 (2026-12-29)
+
+- Agents are now told when to use OpenBrowsable, not only how: for any work in a browser, before built-in browsers and one-off Playwright or Puppeteer scripts, unless you or the project ask for those.
+- The [setup page](https://openbrowsable.github.io/setup.txt) has your agent ask whether it should use OpenBrowsable for browser work by default. Only after your yes does it add one line to its global rules.
+- The extension works as before. It is fine if yours still says 0.1.2.
+
 ## 0.1.2 (2026-12-28)
 
 - On Windows, a screenshot or a recording of a tab that is not in front could leave the agent waiting for more than a minute. It comes at once now. If Chrome ever gives no picture, the agent is told so instead of waiting on.
