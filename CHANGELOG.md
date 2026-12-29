@@ -2,6 +2,12 @@
 
 The extension and the npm package carry the same number. Chrome updates the extension by itself, and `npx openbrowsable@latest` takes the newest package at each start.
 
+## 0.1.4 (2026-12-30)
+
+- Agents get going sooner and write less. In Claude Code they can start at once, without looking up the tools first, and steps are short: `{"click": "Save"}`. On ten jobs with Claude Code, three times each, this took 16% less time than 0.1.3 and cost 29% less.
+- A list of steps with a mistake in it is refused before any of it runs. The longer way to write steps still works.
+- The extension works as before. It is fine if yours still says 0.1.2.
+
 ## 0.1.3 (2026-12-29)
 
 - Agents are now told when to use OpenBrowsable, not only how: for any work in a browser, before built-in browsers and one-off Playwright or Puppeteer scripts, unless you or the project ask for those.
