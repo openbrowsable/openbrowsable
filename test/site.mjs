@@ -35,7 +35,7 @@ async function visit(width, height, dark = false, calm = false, page = url) {
   await cdp('Page.navigate', { url: page });
   await sleep(1200);
   await js(`return document.fonts.ready.then(() => 1)`);
-  return { js, errors, close: () => ws.close() };
+  return { js, errors, front: () => cdp('Page.bringToFront'), close: () => ws.close() };
 }
 
 // Text of the page in the scene that is cut off, or lies under the chip.
@@ -45,12 +45,16 @@ const COVERED = `const v = $('view').getBoundingClientRect(), c = document.query
     return r.bottom > v.bottom || r.top < v.top || (r.bottom > c.top && r.top < c.bottom && r.right > c.left && r.left < c.right);
   }).map(e => e.textContent).join(', ');`;
 
-const layouts = [[1920, 1000], [1440, 900], [1440, 720, true], [1280, 640], [1024, 700], [720, 900], [390, 844], [360, 740, true]].map(async ([w, h, dark]) => {
+const layouts = [[1920, 1000], [1440, 900], [1440, 720, true], [1280, 640], [1024, 700], [720, 900], [390, 844], [360, 740, true], [320, 640]].map(async ([w, h, dark]) => {
   const at = `${w}x${h}${dark ? ' dark' : ''}`, p = await visit(w, h, dark);
   check(`${at}: nothing sticks out sideways`, await p.js(`const d = document.documentElement; return d.scrollWidth > innerWidth && d.scrollWidth + ' px wide';`));
   // Below 960 px the scene is stacked, and too tall for one screen.
   if (w > 960) check(`${at}: the whole scene shows before scrolling`, await p.js(`const b = $('scene').getBoundingClientRect().bottom; return b > innerHeight && 'ends at ' + Math.round(b);`));
   check(`${at}: the headline has room under the menu`, await p.js(`const gap = document.querySelector('h1').getBoundingClientRect().top - document.querySelector('nav').getBoundingClientRect().bottom; return gap < 28 && Math.round(gap) + ' px';`));
+  check(`${at}: "Add to Chrome" is in sight, in the menu and under the headline`, await p.js(`
+    const seen = all('.menu a, .hero a').filter(a => a.textContent === 'Add to Chrome').filter(a => { const r = a.getBoundingClientRect(); return r.width && r.top >= 0 && r.bottom <= innerHeight && a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); });
+    return seen.length === 2 ? '' : 'seen ' + seen.length + ' times';`));
+  check(`${at}: the menu is one line`, await p.js(`const h = document.querySelector('.menu').offsetHeight; return h > 70 && h + ' px high';`));
   await p.js(`$('pause').click()`);
   for (const [i, name] of ['Claude Code', 'Antigravity', 'opencode'].entries()) {
     await p.js(`all('.under [data-a]')[${i}].click()`);
@@ -71,6 +75,16 @@ const use = (async () => {
   };
   await press('pause', 'Play');
   await press('pause', 'Pause');
+  check('the film loads only when somebody wants it', await p.js(`return $('film').networkState !== 1 || $('film').readyState ? 'state ' + $('film').networkState + ', ' + $('film').readyState : performance.getEntriesByType('resource').some(r => r.name.includes('.mp4')) && 'it was fetched';`));
+  // Waits until the film shows a moment between two times.
+  const plays = (from, to) => p.js(`const f = $('film'), end = Date.now() + 8000; return new Promise(r => { const look = () => f.currentTime > ${from} && f.currentTime < ${to} && !f.paused && f.videoWidth ? r('') : Date.now() > end ? r('at ' + f.currentTime + ', ' + (f.error?.message ?? (f.paused ? 'paused' : 'running'))) : setTimeout(look, 50); look(); });`);
+  // Chrome does not load a film in a tab that nobody has looked at yet.
+  await p.front();
+  await p.js(`$('film').muted = true; $('play').click()`);
+  check('the film plays', await plays(.05, 10) || await p.js(`return $('play').offsetWidth ? 'the picture still covers it' : ''`));
+  await p.js(`all('#parts button')[3].click()`);
+  check('the film jumps to a part, and marks it', await plays(38.7, 42) || await p.js(`return new Promise(r => setTimeout(() => { const now = all('#parts [aria-current=true]').map(b => b.dataset.at).join(); r(now === '38.8' ? '' : 'marked: ' + now); }, 400));`));
+  await p.js(`$('film').pause()`);
   await press('swap', 'Staging site', 'csees');
   await press('swap', 'Sees one tab', 'csees');
   await press('no', 'The user said no', 'said');
@@ -96,12 +110,15 @@ const use = (async () => {
   let names;
   for (let i = 0; i < 20 && names !== 'Copy prompt,Copy'; i++) { await sleep(250); names = await p.js(`return all('[data-copy]').map(b => b.textContent).join()`); }
   check('copy buttons get their name back', names !== 'Copy prompt,Copy' && names);
-  for (const id of ['why', 'ask', 'setup']) check(`the menu stays on top and leaves the start of "${id}" free`, await p.js(`
+  for (const id of ['demo', 'why', 'ask', 'setup']) check(`the menu stays on top and leaves the start of "${id}" free`, await p.js(`
     document.documentElement.style.scrollBehavior = 'auto';
     document.querySelector('.menu a[href="#${id}"]').click();
     const bar = document.querySelector('.menu').getBoundingClientRect(), head = $('${id}').querySelector('h2').getBoundingClientRect();
     const over = document.elementFromPoint(innerWidth / 2, 20)?.closest('.menu');
     return scrollY > 100 && bar.top === 0 && over && head.top >= bar.bottom && head.top < innerHeight ? '' : JSON.stringify({ scrollY, bar: bar.top, end: bar.bottom, head: head.top });`));
+  check('"Add to Chrome" stays in reach, and leads to the store each time', await p.js(`
+    scrollTo(0, 2500); const b = document.querySelector('.menu .btn').getBoundingClientRect(), links = all('a').filter(a => a.textContent === 'Add to Chrome').map(a => a.href);
+    return b.top >= 0 && b.bottom < 80 && links.length === 3 && links.every(l => l === links[0] && l.startsWith('https://chromewebstore.google.com/detail/')) ? '' : links.join(' ') + ' ' + b.top;`));
   check('the menu lines up with the page', await p.js(`const x = s => Math.round(document.querySelector(s).getBoundingClientRect().left); return x('.menu .icon') === x('h1') ? '' : x('.menu .icon') + ' and ' + x('h1');`));
   check('the logo leads back to the top', await p.js(`document.querySelector('.menu .logo').click(); return scrollY || '';`));
   const look = (x, y) => p.js(`dispatchEvent(new PointerEvent('pointermove', { clientX: ${x}, clientY: ${y} })); return $('look').style.transform`);
