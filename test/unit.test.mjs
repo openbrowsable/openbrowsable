@@ -363,7 +363,9 @@ test('the prompt that sets an agent up is the same everywhere', () => {
   assert.match(steps, /Only after a yes, add this line[^]*use the openbrowsable MCP tools first/);
   // Every entry in it can be pasted as it stands.
   const entries = steps.match(/"openbrowsable": \{.*\}/g).map(e => JSON.parse(`{${e}}`).openbrowsable);
-  assert.deepEqual(entries.map(e => [e.command, ...e.args.slice(-3)]), [['npx', '-y', 'openbrowsable@latest', 'mcp'], ['node', '-y', 'openbrowsable@latest', 'mcp']]);
+  assert.deepEqual(entries.map(e => [e.command, ...e.args.slice(-3)]), [['npx', '-y', 'openbrowsable@latest', 'mcp'], ['node', '-y', 'openbrowsable@latest', 'mcp'], ['/some/folder/npx', '-y', 'openbrowsable@latest', 'mcp']]);
+  // npx looks for node in PATH, so its folder has to be there as well.
+  assert.ok(entries[2].env.PATH.startsWith('/some/folder:'));
 });
 
 test('the command for Claude Code is the same everywhere and works in PowerShell', () => {
