@@ -1,12 +1,14 @@
 // Starts a throwaway Chrome with the extension, separate from the user's own.
 import { spawn, execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { LineDecoder, encodeLine } from '../host/protocol.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const cli = join(root, 'host/cli.mjs');
@@ -103,6 +105,25 @@ export async function launch({ headed = false, size = '1200,900', home: shared, 
       return { client, call, close: () => client.close() };
     };
 
+    // Any program of the user can talk to the helper without our server, which would refuse
+    // calls that make no sense. The extension has to hold on its own.
+    const program = async name => {
+      const run = join(home, 'run'), file = readdirSync(run).find(f => f.endsWith('.json'));
+      const socket = connect(JSON.parse(readFileSync(join(run, file), 'utf8')).socket), decoder = new LineDecoder(), waiting = new Map();
+      let seq = 0;
+      await new Promise((done, fail) => {
+        socket.on('error', fail);
+        socket.on('connect', () => socket.write(encodeLine({ type: 'hello', session: `${name}-${process.pid}`, client: { name, version: '1' } })));
+        socket.on('data', chunk => { for (const m of decoder.push(chunk)) m.type === 'ready' ? done() : waiting.get(m.id)?.(m); });
+      });
+      const call = async (tool, args = {}) => {
+        const id = ++seq;
+        const m = await new Promise(done => { waiting.set(id, done); socket.write(encodeLine({ type: 'call', id, tool, args })); });
+        return { error: !m.ok, text: m.ok ? m.result.content.filter(c => c.type === 'text').map(c => c.text).join('\n') : m.error };
+      };
+      return { call, close: () => socket.end() };
+    };
+
     // Plays the user: works the extension's own panel page.
     const targets = async () => (await fetch(`http://127.0.0.1:${port}/json`)).json();
     const raw = (target, method, params) => new Promise((done, fail) => {
@@ -161,7 +182,7 @@ export async function launch({ headed = false, size = '1200,900', home: shared, 
       await evalIn(page, `chrome.runtime.sendMessage({ type: 'agree' }).then(() => 1)`);
       return { tell: message => evalIn(page, `chrome.runtime.sendMessage(${message}).then(r => r?.value)`) };
     };
-    return { agent, user, welcome, env, profile, home, note, port, extension, targets, evalIn, raw, openProfile, close };
+    return { agent, program, user, welcome, env, profile, home, note, port, extension, targets, evalIn, raw, openProfile, close };
   } catch (e) {
     await close();
     throw e;

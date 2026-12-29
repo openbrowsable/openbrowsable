@@ -27,7 +27,7 @@ if (!filter && !part) {
   await Promise.all(Array.from({ length: lanes }, async () => { while (parts.length) codes.push(await run(parts.shift())); }));
   process.exit(codes.some(Boolean) ? 1 : 0);
 }
-const PARTS = { setup: 'setup', profiles: 'profiles', quiet: 'quiet', permission: 'user', consent: 'agents', handoff: 'user', forms: 'pages', dialogs: 'pages', frames: 'pages', page: 'pages', 'many agents': 'agents', 'closed pages': 'agents', mouse: 'agents', border: 'agents' };
+const PARTS = { setup: 'setup', profiles: 'profiles', quiet: 'quiet', permission: 'user', consent: 'agents', handoff: 'user', forms: 'pages', dialogs: 'pages', frames: 'pages', page: 'pages', 'many agents': 'agents', 'closed pages': 'agents', 'short steps': 'agents', mouse: 'agents', border: 'agents' };
 const hits = [];
 const table = {};
 const site = await serve(new Proxy(table, { get: (t, path) => { hits.push(path); return t[path]; } }));
@@ -622,6 +622,19 @@ try {
     },
   });
 
+  await group('short steps', {
+    async 'an agent can do a whole job in short steps'() {
+      const m = await b.agent('brief');
+      const r = has(await m.call('batch', { steps: [{ open: `${A}/form` }, { fill: { Name: 'Mira' } }, { find: 'Name' }] }), '1. Opened tab', '2. Filled', 'Mira');
+      // Nothing is pressed or opened when a later step makes no sense.
+      fails(await m.call('batch', { steps: [{ open: `${A}/mark` }, { klick: 'Name' }] }), /Nothing was run\. Step 2/);
+      assert.equal((has(await m.call('batch', { steps: [{ tabs: 'list' }] })).text.match(/localhost/g) ?? []).length, 1);
+      has(await m.call('batch', { steps: [{ close: idOf(r) }] }), 'Closed tab');
+      has(await m.call('tabs', { action: 'list' }), 'You have no tabs yet');
+      await m.close();
+    },
+  });
+
   await group('mouse', {
     async 'shows the user where it clicks, in the tab in front only, and shows the agent and the page nothing'() {
       const m = await b.agent('mouse');
@@ -800,12 +813,21 @@ try {
       await open(m, '/shop');
       const at = JSON.parse(/\n([^\n]*)$/.exec((await m.call('eval', { code: `(() => { const r = order.getBoundingClientRect(); return JSON.stringify([r.x + 6, r.y + 8, r.right - 6, r.y + 10]) })()` })).text)[1]);
       const focus = () => m.call('eval', { code: `order.focus()` });
-      for (const [tool, args] of [['drag', { fromX: at[0], fromY: at[1], toX: at[2], toY: at[3] }], ['press', { keys: 'Space' }], ['press', { keys: 'Enter' }], ['press', { keys: 'shift+Enter' }], ['type', { text: ' ', keys: true }], ['type', { text: '\n', keys: true }], ['click', { target: 'Place Order', button: '' }]]) {
+      for (const [tool, args] of [['drag', { fromX: at[0], fromY: at[1], toX: at[2], toY: at[3] }], ['press', { keys: 'Space' }], ['press', { keys: 'Enter' }], ['press', { keys: 'shift+Enter' }], ['type', { text: ' ', keys: true }], ['type', { text: '\n', keys: true }]]) {
         await focus();
-        const p = m.call(tool === 'click' ? 'batch' : tool, tool === 'click' ? { steps: [{ tool, args }] } : args);
+        const p = m.call(tool, args);
         assert.match(await user.press('No'), /Place Order/, tool);
         fails(await p, /said no/);
       }
+      // A button that does not exist. Our server refuses it, and the extension asks without that too.
+      const odd = { steps: [{ tool: 'click', args: { target: 'Place Order', button: '' } }] };
+      fails(await m.call('batch', odd), /Nothing was run/);
+      const bare = await b.program('bare');
+      has(await bare.call('tabs', { action: 'open', url: `${A}/shop` }));
+      const p = bare.call('batch', odd);
+      assert.match(await user.press('No'), /Place Order/);
+      fails(await p, /said no/);
+      bare.close();
       // One yes is one press.
       fails(await m.call('click', { target: 'Place Order', count: 2 }), /only be pressed once/);
       await focus();

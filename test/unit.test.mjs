@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fileFor, misfit } from '../host/mcp-server.mjs';
 import { PROTOCOL, FrameDecoder, LineDecoder, encodeFrame, encodeLine, splitForChrome } from '../host/protocol.mjs';
+import { longForm } from '../host/steps.mjs';
 import { TOOLS } from '../host/tools.mjs';
 import { byName, diff, line, outline, render, search, subtree } from '../extension/src/outline.js';
 import { ASK, decide, expand, ruleFor, siteKey, siteOf, withRule } from '../extension/src/policy.js';
@@ -314,6 +315,39 @@ test('the store listing fits the extension', () => {
   const explained = [...listing.split('**Why each permission is needed**')[1].split('**Are you using remote code?**')[0].matchAll(/^`(\w+)`$/gm)].map(m => m[1]);
   assert.deepEqual(explained.sort(), [...manifest.permissions].sort());
   assert.equal(manifest.host_permissions, undefined);
+});
+
+test('short steps mean the same as long ones', () => {
+  const long = (...steps) => longForm(steps).steps.map(s => [s.tool, s.args]);
+  assert.deepEqual(long(
+    { open: 'localhost:3000' }, { fill: { Email: 'kim@example.com', e4: true }, submit: true }, { click: 'e5', count: 2 }, { click: [10, 20] }, { type: 'hi', target: 'e1' }, { press: 'Enter' },
+    { wait: 'Saved' }, { wait: 500 }, { scroll: 'down', pages: 2 }, { scroll: 'e9' }, { drag: ['e1', 'e2'] }, { dialog: false }, { dialog: { accept: true, text: 'x' } }, { eval: '1 + 1' },
+    { snapshot: true }, { snapshot: 'main' }, { snapshot: { interactive: true } }, { console: true, errorsOnly: true }, { network: '/api' }, { viewport: { width: 390 } }, { close: true }, { close: 7 },
+  ), [
+    ['tabs', { url: 'localhost:3000', action: 'open' }], ['fill', { fields: [{ target: 'Email', value: 'kim@example.com' }, { target: 'e4', value: true }], submit: true }], ['click', { target: 'e5', count: 2 }],
+    ['click', { x: 10, y: 20 }], ['type', { text: 'hi', target: 'e1' }], ['press', { keys: 'Enter' }], ['wait', { text: 'Saved' }], ['wait', { ms: 500 }], ['scroll', { direction: 'down', pages: 2 }], ['scroll', { target: 'e9' }],
+    ['drag', { from: 'e1', to: 'e2' }], ['dialog', { accept: false }], ['dialog', { accept: true, text: 'x' }], ['eval', { code: '1 + 1' }], ['snapshot', {}], ['snapshot', { target: 'main' }], ['snapshot', { interactive: true }],
+    ['console', { errorsOnly: true }], ['network', { pattern: '/api' }], ['viewport', { width: 390 }], ['tabs', { action: 'close' }], ['tabs', { tabId: 7, action: 'close' }],
+  ]);
+  // The long way still works, and two things in one step are done in the order they are written.
+  assert.deepEqual(long({ tool: 'click', args: { target: 'e5' } }, { tool: 'snapshot' }, { click: 'Save', wait: 'Saved', tabId: 3 }), [['click', { target: 'e5' }], ['snapshot', {}], ['click', { target: 'Save', tabId: 3 }], ['wait', { text: 'Saved', tabId: 3 }]]);
+  // A step cannot pass for another tool than the one it names, and nothing runs if one step is wrong.
+  assert.deepEqual(long({ close: { action: 'open', tabId: 2 } }), [['tabs', { action: 'close', tabId: 2 }]]);
+  const wrong = (step, says) => assert.throws(() => longForm([{ snapshot: true }, step]), says);
+  wrong({ klick: 'e5' }, /Nothing was run\. Step 2: .*klick.*Steps: open, close/);
+  wrong({ click: 'e5', counts: 2 }, /click: there is no counts\. It takes target/);
+  wrong({ tool: 'nope' }, /There is no "nope"/);
+  wrong({ tool: 'constructor' }, /There is no "constructor"/);
+  wrong({ upload: { target: 'e1', paths: ['/etc/hosts'] } }, /upload cannot be used inside a batch/);
+  wrong({ tool: 'browsers', args: { select: 'Work' } }, /browsers cannot be used inside a batch/);
+  wrong({ click: 'e1', wait: 'x', count: 2 }, /separate steps/);
+  wrong({ press: 5 }, /press: keys/);
+});
+
+test('what agents have to read stays short', () => {
+  // Claude Code cuts a description that is loaded from the start at 4,096 characters, older versions at 2,048.
+  assert.ok(TOOLS.batch.description.length < 1500, `batch: ${TOOLS.batch.description.length}`);
+  assert.deepEqual(Object.keys(TOOLS).filter(t => TOOLS[t].first), ['batch']);
 });
 
 test('the prompt that sets an agent up is the same everywhere', () => {

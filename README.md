@@ -67,7 +67,11 @@ If you set `OPENBROWSABLE_HOME` to keep all this in another folder, nothing is s
 | Acting | `click` `type` `press` `fill` `hover` `drag` `scroll` `upload` `dialog` `eval` |
 | Working together | `batch` `ask_human` `record` |
 
-Elements can be given as a ref from a snapshot (`e12`) or by name (`button "Save"`), so an agent can send several steps in one `batch` without looking in between.
+Elements can be given as a ref from a snapshot (`e12`) or by name (`button "Save"`), so an agent can send several steps in one `batch` without looking in between:
+
+```json
+{"steps": [{"open": "localhost:3000/cart"}, {"fill": {"Promo code": "SAVE20"}}, {"click": "Apply"}, {"wait": "Total"}]}
+```
 
 ## Permissions
 

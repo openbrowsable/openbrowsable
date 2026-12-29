@@ -9,6 +9,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 import { HOME, LineDecoder, PROTOCOL, encodeLine, listBrowsers } from './protocol.mjs';
 import { EXTENSION, STORE, VERSION, about, register } from './register.mjs';
+import { longForm } from './steps.mjs';
 import { INSTRUCTIONS, TOOLS } from './tools.mjs';
 
 const CALL_TIMEOUT = 120_000;
@@ -189,7 +190,7 @@ async function run(link, name, args, client, signal) {
     if (!all.length) return failure(noBrowser());
     return text(all.map(b => describe([b]) + (link.wanted && keyOf(b) === keyOf(link.wanted) ? ' <- in use' : '')).join('\n'));
   }
-  const { save: savePath, ...rest } = args;
+  const { save: savePath, ...rest } = name === 'batch' ? longForm(args.steps) : args;
   if (name === 'upload') {
     rest.files = await loadFiles(args.paths);
     delete rest.paths;
@@ -240,7 +241,9 @@ export function start() {
       server.registerTool(name, {
         description: spec.description,
         inputSchema: z.object(spec.input),
-        annotations: { readOnlyHint: Boolean(spec.readOnly), openWorldHint: true },
+        ...(spec.readOnly && { annotations: { readOnlyHint: true } }),
+        // Claude Code loads tools only after searching for them. This one it has from the start.
+        ...(spec.first && { _meta: { 'anthropic/alwaysLoad': true } }),
       }, async (args, ctx) => {
         // 2025 clients introduce themselves once, 2026 clients on every request.
         const who = ctx.mcpReq.envelope?.[CLIENT_INFO_META_KEY] ?? server.server.getClientVersion();
