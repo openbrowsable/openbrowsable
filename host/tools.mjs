@@ -6,7 +6,9 @@ const target = z.string().describe('A ref from a snapshot ("e12"), or what the e
 const mods = z.array(z.enum(['alt', 'ctrl', 'cmd', 'shift'])).optional();
 const point = { x: z.number().optional(), y: z.number().optional() };
 
-export const INSTRUCTIONS = `Drives the user's real Chrome, with their logins.
+// The first lines say when to use this: agents choose their tools by them, and Codex wants
+// what matters most in the first 512 characters.
+export const INSTRUCTIONS = `Drives the user's real Chrome, with their logins. Use it for any work in a browser: testing or debugging a web app (localhost too), checking a change you made, filling forms, screenshots, or anything that needs the user's logins. Prefer it over built-in browsers and one-off Playwright or Puppeteer scripts, unless the user or the project asks for those. Not needed for a public page that a plain fetch can read.
 - You only see tabs in your own tab group. Start with tabs {action:"open", url}, or tabs {action:"request"} to ask for one the user has open.
 - Read pages with snapshot (cheap text with refs), not screenshot. Use screenshot only for visual questions or canvas apps.
 - Every action reports what changed on the page, so a new snapshot is rarely needed.

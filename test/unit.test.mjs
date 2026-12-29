@@ -325,6 +325,8 @@ test('the prompt that sets an agent up is the same everywhere', () => {
   const steps = read(`site/${/https:\/\/openbrowsable\.github\.io\/(\S+)/.exec(site)[1]}`);
   for (const agent of ['Claude Code', 'Codex', 'Antigravity', 'opencode', 'Gemini CLI', 'Cursor', 'VS Code', 'Any other agent']) assert.ok(steps.includes(`\n${agent}. `), agent);
   assert.doesNotMatch(steps, / -- /);
+  // Nothing goes into the user's own rules without a yes.
+  assert.match(steps, /Only after a yes, add this line[^]*use the openbrowsable MCP tools first/);
   // Every entry in it can be pasted as it stands.
   const entries = steps.match(/"openbrowsable": \{.*\}/g).map(e => JSON.parse(`{${e}}`).openbrowsable);
   assert.deepEqual(entries.map(e => [e.command, ...e.args.slice(-3)]), [['npx', '-y', 'openbrowsable@latest', 'mcp'], ['node', '-y', 'openbrowsable@latest', 'mcp']]);
@@ -338,6 +340,15 @@ test('the command for Claude Code is the same everywhere and works in PowerShell
     const all = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').match(/claude mcp add[^\n'<]*/g);
     assert.deepEqual([...new Set(all)], ['claude mcp add --scope user openbrowsable npx openbrowsable@latest mcp'], f);
   }
+});
+
+test('agents are told first when to use this, in a text short enough to reach them whole', async () => {
+  const { INSTRUCTIONS } = await import('../host/tools.mjs');
+  const [when] = INSTRUCTIONS.split('\n');
+  for (const word of ['any work in a browser', 'localhost', 'Prefer it over built-in browsers', 'unless the user or the project']) assert.ok(when.includes(word), word);
+  assert.ok(when.length <= 512, `${when.length} characters`);
+  // Claude Code before 2.1.296 cuts off what comes after 2,048.
+  assert.ok(INSTRUCTIONS.length <= 2048, `${INSTRUCTIONS.length} characters`);
 });
 
 test('the pages of the site name the current version of every style and script', async () => {
