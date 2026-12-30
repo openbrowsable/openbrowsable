@@ -43,4 +43,4 @@ Installing the npm package runs nothing. The first start of `openbrowsable mcp` 
 
 - Versions after 0.1.1 are published by GitHub, not from somebody's computer: [`release.yml`](.github/workflows/release.yml). npm shows the commit and the run they came from, and `npm audit signatures` checks it.
 - 0.1.0 and 0.1.1 were published by hand. Their files are the ones under the tags [`v0.1.0`](https://github.com/openbrowsable/openbrowsable/tree/v0.1.0) and [`v0.1.1`](https://github.com/openbrowsable/openbrowsable/tree/v0.1.1).
-- To decide about each new version yourself, name one instead of `@latest`: `npx openbrowsable@0.1.4 mcp`. [CHANGELOG.md](CHANGELOG.md) says what is new.
+- To decide about each new version yourself, name one instead of `@latest`: `npx openbrowsable@0.1.5 mcp`. [CHANGELOG.md](CHANGELOG.md) says what is new.

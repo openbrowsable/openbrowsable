@@ -250,6 +250,9 @@ test('the change log and the version belong together', () => {
   const { version } = JSON.parse(read('package.json'));
   assert.equal(JSON.parse(read('extension/manifest.json')).version, version);
   assert.equal(JSON.parse(read('package-lock.json')).version, version);
+  const { mcpName, name } = JSON.parse(read('package.json')), server = JSON.parse(read('server.json'));
+  assert.deepEqual([server.name, server.version, ...server.packages.map(p => `${p.identifier}@${p.version}`)], [mcpName, version, `${name}@${version}`]);
+  assert.ok(server.description.length <= 100);
   assert.ok(execFileSync(process.execPath, [fileURLToPath(new URL('scripts/changes.mjs', root)), version]).toString().length > 50);
 });
 

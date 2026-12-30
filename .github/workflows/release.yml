@@ -26,6 +26,33 @@ jobs:
       - name: The tag names the version in package.json
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - run: npm publish --access public --provenance
+  # Tells the official MCP registry about the version. Other lists of MCP servers copy from there.
+  # GitHub vouches for the organization, so there is no token here either.
+  registry:
+    needs: npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the registry's tool, and check that it is the one we know
+        run: |
+          curl -fsSL -o tool.tgz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/mcp-publisher_linux_amd64.tar.gz
+          echo "a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc  tool.tgz" | sha256sum --check
+          tar xzf tool.tgz mcp-publisher
+      - name: Wait until npm shows the version, which the registry looks up
+        run: |
+          for i in $(seq 60); do
+            curl -fsS https://registry.npmjs.org/openbrowsable | jq -e --arg v "${GITHUB_REF_NAME#v}" '.versions[$v]' > /dev/null && exit 0
+            sleep 15
+          done
+          exit 1
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
   notes:
     needs: npm
     runs-on: ubuntu-latest

@@ -2,6 +2,10 @@
 
 Let any MCP agent use the Chrome you already have open, with your logins, on your terms.
 
+[![Three browser windows side by side, used by Claude Code, Antigravity and opencode at the same time. Each one works in its own tabs.](https://openbrowsable.github.io/film/launch.jpg)](https://openbrowsable.github.io/#demo)
+
+[Watch the one-minute film](https://openbrowsable.github.io/#demo) · [Add to Chrome](https://chromewebstore.google.com/detail/afbpklgllckdeklhmldjpckmjjihmeoa) · [Set it up](#install)
+
 Coding agents can write a change without ever seeing whether it works. With OpenBrowsable they can open the page, click through it and check, while you watch.
 
 Tested with Claude Code, Antigravity and opencode. Cursor, Codex and anything else that speaks MCP over stdio should work too.
@@ -248,6 +252,6 @@ First published on 27 December 2026, by one person, so expect rough edges.
 - **Tested by programs**: agents use a real Chrome through the extension (`npm run test:e2e`). 0.1.2 passed on macOS, Windows and Ubuntu.
 - **Used by hand** on macOS with Claude Code, Antigravity and opencode, and on Windows 11 with Claude Code. Not yet on Linux.
 - **What it does on your computer**, what it cannot protect you from, and where in the code to check: [SECURITY.md](SECURITY.md).
-- **What changed** in each version: [CHANGELOG.md](CHANGELOG.md). `@latest` takes new versions by itself. To decide yourself, name one: `npx openbrowsable@0.1.4 mcp`.
+- **What changed** in each version: [CHANGELOG.md](CHANGELOG.md). `@latest` takes new versions by itself. To decide yourself, name one: `npx openbrowsable@0.1.5 mcp`.
 
 Apache-2.0. Includes [gifenc](https://github.com/mattdesl/gifenc) (MIT).

@@ -2,6 +2,12 @@
 
 The extension and the npm package carry the same number. Chrome updates the extension by itself, and `npx openbrowsable@latest` takes the newest package at each start.
 
+## 0.1.5 (2026-12-31)
+
+- OpenBrowsable is published to the official [MCP registry](https://registry.modelcontextprotocol.io) as `io.github.openbrowsable/openbrowsable`, so that agents and lists of MCP servers can find it there.
+- The README starts with a picture that leads to the one-minute film.
+- Agents and the extension work as before. It is fine if yours still says 0.1.2.
+
 ## 0.1.4 (2026-12-30)
 
 - Agents get going sooner and write less. In Claude Code they can start at once, without looking up the tools first, and steps are short: `{"click": "Save"}`. On ten jobs with Claude Code, three times each, this took 16% less time than 0.1.3 and cost 29% less.
