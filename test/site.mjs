@@ -83,7 +83,8 @@ const use = (async () => {
   await p.js(`$('film').muted = true; $('play').click()`);
   check('the film plays', await plays(.05, 10) || await p.js(`return $('play').offsetWidth ? 'the picture still covers it' : ''`));
   await p.js(`all('#parts button')[3].click()`);
-  check('the film jumps to a part, and marks it', await plays(38.7, 42) || await p.js(`return new Promise(r => setTimeout(() => { const now = all('#parts [aria-current=true]').map(b => b.dataset.at).join(); r(now === '38.8' ? '' : 'marked: ' + now); }, 400));`));
+  // The mark comes when the jump is done, which takes a slow computer more than half a second.
+  check('the film jumps to a part, and marks it', await plays(38.7, 42) || await p.js(`const end = Date.now() + 8000; return new Promise(r => { const look = () => { const now = all('#parts [aria-current=true]').map(b => b.dataset.at).join(); now === '38.8' ? r('') : Date.now() > end ? r('marked: ' + now + ($('film').seeking ? ', still jumping' : '')) : setTimeout(look, 50); }; look(); });`));
   await p.js(`$('film').pause()`);
   await press('swap', 'Staging site', 'csees');
   await press('swap', 'Sees one tab', 'csees');
