@@ -77,6 +77,8 @@ Elements can be given as a ref from a snapshot (`e12`) or by name (`button "Save
 {"steps": [{"open": "localhost:3000/cart"}, {"fill": {"Promo code": "SAVE20"}}, {"click": "Apply"}, {"wait": "Total"}]}
 ```
 
+OpenBrowsable is also listed on [Glama](https://glama.ai/mcp/servers/openbrowsable/openbrowsable) and in the official [MCP registry](https://registry.modelcontextprotocol.io/?q=openbrowsable).
+
 ## Permissions
 
 | Permission | Lets an agent | Asked about |
